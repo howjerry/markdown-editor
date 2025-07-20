@@ -1,0 +1,244 @@
+/**
+ * ---
+ * status: "In Progress"
+ * next_task: "建立主主題檔案 (themes.css)"
+ * documentation_status: "In Progress"
+ * documentation_next_task: "記錄 CSS 變數系統文件"
+ * testing_hook: "Pending"
+ * git_commit_hook: "Pending"
+ * ---
+ * 
+ * CSS 設計系統變數
+ * 定義整個應用程式的設計令牌 (Design Tokens)
+ */
+
+/* ==========================================================================
+   設計系統變數 (Design System Variables)
+   ========================================================================== */
+
+:root {
+  /* 顏色系統 - 淺色主題 (Light Theme Color System) */
+  --color-background: #ffffff;
+  --color-surface: #f8f9fa;
+  --color-surface-variant: #e9ecef;
+  --color-border: #e9ecef;
+  --color-divider: #dee2e6;
+  
+  /* 文字顏色 (Text Colors) */
+  --color-text: #212529;
+  --color-text-secondary: #6c757d;
+  --color-text-tertiary: #adb5bd;
+  --color-text-disabled: #ced4da;
+  --color-text-inverse: #ffffff;
+  
+  /* 品牌顏色 (Brand Colors) */
+  --color-primary: #007bff;
+  --color-primary-hover: #0056b3;
+  --color-primary-active: #004085;
+  --color-primary-light: #b3d7ff;
+  --color-primary-dark: #0056b3;
+  
+  /* 語義顏色 (Semantic Colors) */
+  --color-success: #28a745;
+  --color-success-light: #d4edda;
+  --color-warning: #ffc107;
+  --color-warning-light: #fff3cd;
+  --color-error: #dc3545;
+  --color-error-light: #f8d7da;
+  --color-info: #17a2b8;
+  --color-info-light: #d1ecf1;
+  
+  /* 交互狀態顏色 (Interactive State Colors) */
+  --color-hover: rgba(0, 0, 0, 0.04);
+  --color-active: rgba(0, 0, 0, 0.08);
+  --color-focus: rgba(0, 123, 255, 0.25);
+  --color-selected: rgba(0, 123, 255, 0.1);
+  --color-disabled: rgba(0, 0, 0, 0.05);
+  
+  /* 陰影系統 (Shadow System) */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+  
+  /* 邊框半徑 (Border Radius) */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+  
+  /* 間距系統 (Spacing System) */
+  --spacing-0: 0;
+  --spacing-px: 1px;
+  --spacing-0-5: 2px;
+  --spacing-1: 4px;
+  --spacing-1-5: 6px;
+  --spacing-2: 8px;
+  --spacing-2-5: 10px;
+  --spacing-3: 12px;
+  --spacing-3-5: 14px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-7: 28px;
+  --spacing-8: 32px;
+  --spacing-9: 36px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-14: 56px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+  --spacing-32: 128px;
+  
+  /* 語義間距 (Semantic Spacing) */
+  --spacing-xs: var(--spacing-1);   /* 4px */
+  --spacing-sm: var(--spacing-2);   /* 8px */
+  --spacing-md: var(--spacing-4);   /* 16px */
+  --spacing-lg: var(--spacing-6);   /* 24px */
+  --spacing-xl: var(--spacing-8);   /* 32px */
+  --spacing-2xl: var(--spacing-12); /* 48px */
+  
+  /* 字型系統 (Typography System) */
+  --font-family-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 
+    'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-family-mono: 'SFMono-Regular', 'Monaco', 'Consolas', 'Liberation Mono', 
+    'Courier New', monospace;
+  --font-family-serif: 'Georgia', 'Times New Roman', serif;
+  
+  /* 字型大小 (Font Sizes) */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+  --font-size-5xl: 48px;
+  --font-size-6xl: 60px;
+  
+  /* 行高 (Line Heights) */
+  --line-height-none: 1;
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 2;
+  
+  /* 字重 (Font Weights) */
+  --font-weight-thin: 100;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  
+  /* 轉場動畫 (Transition System) */
+  --transition-none: none;
+  --transition-all: all 150ms ease-in-out;
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+  --transition-slower: 500ms ease-in-out;
+  
+  /* 語義轉場 (Semantic Transitions) */
+  --transition-color: color var(--transition-fast);
+  --transition-background: background-color var(--transition-fast);
+  --transition-border: border-color var(--transition-fast);
+  --transition-shadow: box-shadow var(--transition-fast);
+  --transition-transform: transform var(--transition-fast);
+  --transition-opacity: opacity var(--transition-fast);
+  
+  /* 動畫緩動函數 (Easing Functions) */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-back: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  
+  /* Z-index 層級系統 (Z-Index Layers) */
+  --z-index-base: 0;
+  --z-index-dropdown: 100;
+  --z-index-sticky: 200;
+  --z-index-fixed: 300;
+  --z-index-modal-backdrop: 400;
+  --z-index-modal: 500;
+  --z-index-popover: 600;
+  --z-index-tooltip: 700;
+  --z-index-toast: 800;
+  --z-index-max: 9999;
+  
+  /* 應用程式特定層級 (App-specific Z-Index) */
+  --z-sidebar: var(--z-index-sticky);
+  --z-header: var(--z-index-fixed);
+  --z-modal: var(--z-index-modal);
+  --z-tooltip: var(--z-index-tooltip);
+  --z-notification: var(--z-index-toast);
+  
+  /* 布局尺寸 (Layout Dimensions) */
+  --sidebar-width: 280px;
+  --sidebar-width-collapsed: 60px;
+  --header-height: 48px;
+  --footer-height: 32px;
+  --toolbar-height: 40px;
+  
+  /* 響應式斷點 (Responsive Breakpoints) */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  
+  /* 內容區域最大寬度 (Content Max Widths) */
+  --max-width-xs: 20rem;   /* 320px */
+  --max-width-sm: 24rem;   /* 384px */
+  --max-width-md: 28rem;   /* 448px */
+  --max-width-lg: 32rem;   /* 512px */
+  --max-width-xl: 36rem;   /* 576px */
+  --max-width-2xl: 42rem;  /* 672px */
+  --max-width-3xl: 48rem;  /* 768px */
+  --max-width-4xl: 56rem;  /* 896px */
+  --max-width-5xl: 64rem;  /* 1024px */
+  --max-width-6xl: 72rem;  /* 1152px */
+  --max-width-7xl: 80rem;  /* 1280px */
+  --max-width-full: 100%;
+  
+  /* 滾動條樣式變數 (Scrollbar Variables) */
+  --scrollbar-width: 8px;
+  --scrollbar-track-color: transparent;
+  --scrollbar-thumb-color: var(--color-border);
+  --scrollbar-thumb-hover-color: var(--color-text-secondary);
+  
+  /* 焦點環樣式 (Focus Ring) */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-focus);
+  
+  /* 禁用狀態不透明度 (Disabled Opacity) */
+  --opacity-disabled: 0.5;
+  --opacity-loading: 0.7;
+  
+  /* 輸入控件尺寸 (Input Control Sizes) */
+  --input-height-sm: 32px;
+  --input-height-md: 40px;
+  --input-height-lg: 48px;
+  
+  /* 按鈕尺寸 (Button Sizes) */
+  --button-height-sm: 32px;
+  --button-height-md: 40px;
+  --button-height-lg: 48px;
+  --button-padding-x-sm: var(--spacing-3);
+  --button-padding-x-md: var(--spacing-4);
+  --button-padding-x-lg: var(--spacing-6);
+}

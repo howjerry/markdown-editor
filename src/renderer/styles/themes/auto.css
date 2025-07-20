@@ -1,0 +1,190 @@
+/**
+ * 自動主題 (Auto Theme)
+ * 根據系統偏好自動切換淺色/深色主題
+ */
+
+/* 默認使用淺色主題 */
+[data-theme="auto"] {
+  /* 從淺色主題繼承所有變數 */
+  --color-background: #ffffff;
+  --color-surface: #f8f9fa;
+  --color-surface-variant: #e9ecef;
+  --color-border: #e9ecef;
+  --color-divider: #dee2e6;
+  
+  --color-text: #212529;
+  --color-text-secondary: #6c757d;
+  --color-text-tertiary: #adb5bd;
+  --color-text-disabled: #ced4da;
+  --color-text-inverse: #ffffff;
+  
+  --color-primary: #007bff;
+  --color-primary-hover: #0056b3;
+  --color-primary-active: #004085;
+  --color-primary-light: #b3d7ff;
+  --color-primary-dark: #0056b3;
+  
+  --color-success: #28a745;
+  --color-success-light: #d4edda;
+  --color-warning: #ffc107;
+  --color-warning-light: #fff3cd;
+  --color-error: #dc3545;
+  --color-error-light: #f8d7da;
+  --color-info: #17a2b8;
+  --color-info-light: #d1ecf1;
+  
+  --color-hover: rgba(0, 0, 0, 0.04);
+  --color-active: rgba(0, 0, 0, 0.08);
+  --color-focus: rgba(0, 123, 255, 0.25);
+  --color-selected: rgba(0, 123, 255, 0.1);
+  --color-disabled: rgba(0, 0, 0, 0.05);
+  
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+  
+  --scrollbar-track-color: transparent;
+  --scrollbar-thumb-color: var(--color-border);
+  --scrollbar-thumb-hover-color: var(--color-text-secondary);
+  
+  --editor-background: var(--color-background);
+  --editor-text: var(--color-text);
+  --editor-selection: rgba(0, 123, 255, 0.15);
+  --editor-line-highlight: rgba(0, 0, 0, 0.02);
+  --editor-cursor: var(--color-text);
+  
+  --code-background: #f6f8fa;
+  --code-text: #24292e;
+  --code-comment: #6a737d;
+  --code-keyword: #d73a49;
+  --code-string: #032f62;
+  --code-number: #005cc5;
+  --code-function: #6f42c1;
+  --code-operator: #d73a49;
+  --code-punctuation: #24292e;
+  
+  --note-item-background: var(--color-background);
+  --note-item-hover: var(--color-surface);
+  --note-item-selected: var(--color-selected);
+  --note-item-border: var(--color-border);
+  
+  --sidebar-background: var(--color-surface);
+  --sidebar-border: var(--color-border);
+  --sidebar-text: var(--color-text);
+  
+  --toolbar-background: var(--color-surface);
+  --toolbar-border: var(--color-border);
+  --toolbar-button-hover: var(--color-hover);
+  --toolbar-button-active: var(--color-active);
+  
+  --input-background: var(--color-background);
+  --input-border: var(--color-border);
+  --input-focus-border: var(--color-primary);
+  --input-placeholder: var(--color-text-tertiary);
+  
+  --button-primary-background: var(--color-primary);
+  --button-primary-text: var(--color-text-inverse);
+  --button-primary-hover: var(--color-primary-hover);
+  --button-secondary-background: transparent;
+  --button-secondary-text: var(--color-text);
+  --button-secondary-border: var(--color-border);
+  --button-secondary-hover: var(--color-hover);
+}
+
+/* 當系統偏好深色主題時，自動切換為深色變數 */
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    /* 從深色主題繼承所有變數 */
+    --color-background: #1a1a1a;
+    --color-surface: #2d2d2d;
+    --color-surface-variant: #404040;
+    --color-border: #404040;
+    --color-divider: #4a4a4a;
+    
+    --color-text: #e9ecef;
+    --color-text-secondary: #adb5bd;
+    --color-text-tertiary: #6c757d;
+    --color-text-disabled: #495057;
+    --color-text-inverse: #212529;
+    
+    --color-primary: #3b82f6;
+    --color-primary-hover: #2563eb;
+    --color-primary-active: #1d4ed8;
+    --color-primary-light: #93c5fd;
+    --color-primary-dark: #1e40af;
+    
+    --color-success: #22c55e;
+    --color-success-light: #166534;
+    --color-warning: #f59e0b;
+    --color-warning-light: #92400e;
+    --color-error: #ef4444;
+    --color-error-light: #991b1b;
+    --color-info: #06b6d4;
+    --color-info-light: #155e75;
+    
+    --color-hover: rgba(255, 255, 255, 0.08);
+    --color-active: rgba(255, 255, 255, 0.12);
+    --color-focus: rgba(59, 130, 246, 0.4);
+    --color-selected: rgba(59, 130, 246, 0.15);
+    --color-disabled: rgba(255, 255, 255, 0.05);
+    
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+    --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.5);
+    --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    
+    --scrollbar-track-color: transparent;
+    --scrollbar-thumb-color: var(--color-border);
+    --scrollbar-thumb-hover-color: var(--color-text-secondary);
+    
+    --editor-background: var(--color-background);
+    --editor-text: var(--color-text);
+    --editor-selection: rgba(59, 130, 246, 0.2);
+    --editor-line-highlight: rgba(255, 255, 255, 0.02);
+    --editor-cursor: var(--color-text);
+    
+    --code-background: #2d3748;
+    --code-text: #e2e8f0;
+    --code-comment: #718096;
+    --code-keyword: #f56565;
+    --code-string: #68d391;
+    --code-number: #63b3ed;
+    --code-function: #d6bcfa;
+    --code-operator: #f6ad55;
+    --code-punctuation: #e2e8f0;
+    
+    --note-item-background: var(--color-background);
+    --note-item-hover: var(--color-surface);
+    --note-item-selected: var(--color-selected);
+    --note-item-border: var(--color-border);
+    
+    --sidebar-background: var(--color-surface);
+    --sidebar-border: var(--color-border);
+    --sidebar-text: var(--color-text);
+    
+    --toolbar-background: var(--color-surface);
+    --toolbar-border: var(--color-border);
+    --toolbar-button-hover: var(--color-hover);
+    --toolbar-button-active: var(--color-active);
+    
+    --input-background: var(--color-surface);
+    --input-border: var(--color-border);
+    --input-focus-border: var(--color-primary);
+    --input-placeholder: var(--color-text-tertiary);
+    
+    --button-primary-background: var(--color-primary);
+    --button-primary-text: var(--color-text-inverse);
+    --button-primary-hover: var(--color-primary-hover);
+    --button-secondary-background: transparent;
+    --button-secondary-text: var(--color-text);
+    --button-secondary-border: var(--color-border);
+    --button-secondary-hover: var(--color-hover);
+  }
+}
