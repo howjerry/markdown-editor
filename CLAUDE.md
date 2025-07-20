@@ -32,7 +32,7 @@ Follow these instructions for user requests related to specification tasks. The 
 
 ## Executing Instructions
 
-- Before executing any task, ALWAYS ensure you have read the specs: `requirements.md` (`.kiro/specs/Chroma-Context-Engine/Requirements.md`), `design.md` (`.kiro/specs/Chroma-Context-Engine/design.md`), and `tasks.md`. Executing tasks without the requirements or design will lead to inaccurate implementations.    
+- Before executing any task, ALWAYS ensure you have read the specs: `requirements.md` (`.kiro/specs/{feature_name}/Requirements.md`), `design.md` (`.kiro/specs/{feature_name}/design.md`), and `tasks.md`. Executing tasks without the requirements or design will lead to inaccurate implementations.    
 - Review the task details in the task list.    
 - If the requested task has sub-tasks, always start with the sub-tasks.    
 - Focus on ONLY ONE task at a time. Do not implement functionality for other tasks.    
