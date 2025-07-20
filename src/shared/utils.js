@@ -147,6 +147,44 @@ const StringUtils = {
       .replace(/\s+/g, ' ') // 合併多個空格
       .trim()
       .substring(0, 255) || 'untitled'; // 限制長度並提供預設值
+  },
+
+  /**
+   * 轉義 HTML 特殊字元
+   * @param {string} text - 要轉義的文字
+   * @returns {string} 轉義後的文字
+   */
+  escapeHtml(text) {
+    if (!text || typeof text !== 'string') return '';
+    
+    const htmlEscapes = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    };
+    
+    return text.replace(/[&<>"']/g, (match) => htmlEscapes[match]);
+  },
+
+  /**
+   * 反轉義 HTML 特殊字元
+   * @param {string} text - 要反轉義的文字
+   * @returns {string} 反轉義後的文字
+   */
+  unescapeHtml(text) {
+    if (!text || typeof text !== 'string') return '';
+    
+    const htmlUnescapes = {
+      '&amp;': '&',
+      '&lt;': '<',
+      '&gt;': '>',
+      '&quot;': '"',
+      '&#39;': "'"
+    };
+    
+    return text.replace(/&(amp|lt|gt|quot|#39);/g, (match) => htmlUnescapes[match]);
   }
 };
 
@@ -480,6 +518,277 @@ const FormatUtils = {
   }
 };
 
+/**
+ * 鍵盤工具
+ */
+const KeyboardUtils = {
+  /**
+   * 標準化快捷鍵字串
+   * @param {string} shortcut - 快捷鍵字串
+   * @returns {string} 標準化的快捷鍵
+   */
+  normalizeShortcut(shortcut) {
+    if (!shortcut || typeof shortcut !== 'string') return '';
+    
+    const { KEYBOARD_CONFIG } = require('./constants');
+    
+    // 分割快捷鍵
+    const parts = shortcut.split('+').map(part => part.trim());
+    const normalized = [];
+    
+    parts.forEach(part => {
+      const lowerPart = part.toLowerCase();
+      
+      // 檢查是否為修飾鍵
+      const normalizedModifier = KEYBOARD_CONFIG.NORMALIZATION_MAP[part] || 
+                                 KEYBOARD_CONFIG.NORMALIZATION_MAP[lowerPart];
+      
+      if (normalizedModifier) {
+        if (!normalized.includes(normalizedModifier)) {
+          normalized.push(normalizedModifier);
+        }
+      } else {
+        // 普通鍵
+        normalized.push(lowerPart);
+      }
+    });
+    
+    // 排序修飾鍵：ctrl, alt, shift, meta
+    const modifierOrder = ['ctrl', 'alt', 'shift', 'meta'];
+    const modifiers = [];
+    const regularKeys = [];
+    
+    normalized.forEach(key => {
+      if (modifierOrder.includes(key)) {
+        modifiers.push(key);
+      } else {
+        regularKeys.push(key);
+      }
+    });
+    
+    // 按順序排列修飾鍵
+    modifiers.sort((a, b) => modifierOrder.indexOf(a) - modifierOrder.indexOf(b));
+    
+    return [...modifiers, ...regularKeys].join('+');
+  },
+
+  /**
+   * 從鍵盤事件中取得快捷鍵字串
+   * @param {KeyboardEvent} event - 鍵盤事件
+   * @returns {string} 快捷鍵字串
+   */
+  getShortcutKey(event) {
+    if (!event) return '';
+    
+    const parts = [];
+    
+    // 檢查修飾鍵
+    if (event.ctrlKey || event.metaKey) {
+      parts.push('ctrl');
+    }
+    if (event.altKey) {
+      parts.push('alt');
+    }
+    if (event.shiftKey) {
+      parts.push('shift');
+    }
+    
+    // 添加主鍵
+    const key = event.key.toLowerCase();
+    
+    // 忽略純修飾鍵
+    if (!['control', 'alt', 'shift', 'meta'].includes(key)) {
+      parts.push(key);
+    }
+    
+    return parts.join('+');
+  },
+
+  /**
+   * 檢查快捷鍵是否匹配
+   * @param {string} shortcut1 - 快捷鍵1
+   * @param {string} shortcut2 - 快捷鍵2
+   * @returns {boolean} 是否匹配
+   */
+  isShortcutMatch(shortcut1, shortcut2) {
+    const normalized1 = this.normalizeShortcut(shortcut1);
+    const normalized2 = this.normalizeShortcut(shortcut2);
+    return normalized1 === normalized2;
+  },
+
+  /**
+   * 檢查快捷鍵是否有效
+   * @param {string} shortcut - 快捷鍵字串
+   * @returns {boolean} 是否有效
+   */
+  isValidShortcut(shortcut) {
+    if (!shortcut || typeof shortcut !== 'string') return false;
+    
+    const normalized = this.normalizeShortcut(shortcut);
+    const parts = normalized.split('+');
+    
+    // 至少要有一個主鍵
+    return parts.length > 0 && parts[parts.length - 1] !== '';
+  }
+};
+
+/**
+ * DOM 元素工具
+ */
+const ElementUtils = {
+  /**
+   * 建立 DOM 元素
+   * @param {string} tagName - 標籤名稱
+   * @param {Object} attributes - 屬性物件
+   * @returns {HTMLElement} DOM 元素
+   */
+  createElement(tagName, attributes = {}) {
+    if (typeof document === 'undefined') {
+      // 在測試環境中返回模擬元素
+      return {
+        tagName: tagName.toUpperCase(),
+        className: '',
+        id: '',
+        style: {},
+        appendChild: () => {},
+        removeChild: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        setAttribute: () => {},
+        getAttribute: () => null,
+        classList: {
+          add: () => {},
+          remove: () => {},
+          toggle: () => {},
+          contains: () => false
+        },
+        remove: () => {}
+      };
+    }
+    
+    const element = document.createElement(tagName);
+    
+    Object.entries(attributes).forEach(([key, value]) => {
+      if (key === 'className') {
+        element.className = value;
+      } else if (key === 'textContent') {
+        element.textContent = value;
+      } else if (key === 'innerHTML') {
+        element.innerHTML = value;
+      } else {
+        element.setAttribute(key, value);
+      }
+    });
+    
+    return element;
+  },
+
+  /**
+   * 添加 CSS 類別
+   * @param {HTMLElement} element - DOM 元素
+   * @param {string|Array<string>} classes - CSS 類別
+   */
+  addClass(element, classes) {
+    if (!element || !element.classList) return;
+    
+    const classArray = Array.isArray(classes) ? classes : [classes];
+    classArray.forEach(cls => {
+      if (cls && typeof cls === 'string') {
+        element.classList.add(cls);
+      }
+    });
+  },
+
+  /**
+   * 移除 CSS 類別
+   * @param {HTMLElement} element - DOM 元素
+   * @param {string|Array<string>} classes - CSS 類別
+   */
+  removeClass(element, classes) {
+    if (!element || !element.classList) return;
+    
+    const classArray = Array.isArray(classes) ? classes : [classes];
+    classArray.forEach(cls => {
+      if (cls && typeof cls === 'string') {
+        element.classList.remove(cls);
+      }
+    });
+  },
+
+  /**
+   * 切換 CSS 類別
+   * @param {HTMLElement} element - DOM 元素
+   * @param {string} className - CSS 類別名稱
+   * @param {boolean} force - 強制添加或移除
+   */
+  toggleClass(element, className, force) {
+    if (!element || !element.classList || !className) return;
+    
+    if (typeof force !== 'undefined') {
+      element.classList.toggle(className, force);
+    } else {
+      element.classList.toggle(className);
+    }
+  },
+
+  /**
+   * 檢查是否包含 CSS 類別
+   * @param {HTMLElement} element - DOM 元素
+   * @param {string} className - CSS 類別名稱
+   * @returns {boolean} 是否包含
+   */
+  hasClass(element, className) {
+    if (!element || !element.classList || !className) return false;
+    return element.classList.contains(className);
+  },
+
+  /**
+   * 設定元素樣式
+   * @param {HTMLElement} element - DOM 元素
+   * @param {Object} styles - 樣式物件
+   */
+  setStyles(element, styles) {
+    if (!element || !element.style || !styles) return;
+    
+    Object.entries(styles).forEach(([property, value]) => {
+      if (typeof value === 'string' || typeof value === 'number') {
+        element.style[property] = value;
+      }
+    });
+  },
+
+  /**
+   * 取得元素尺寸
+   * @param {HTMLElement} element - DOM 元素
+   * @returns {Object} 尺寸物件
+   */
+  getElementSize(element) {
+    if (!element) return { width: 0, height: 0 };
+    
+    const rect = element.getBoundingClientRect ? element.getBoundingClientRect() : 
+                 { width: 0, height: 0 };
+    
+    return {
+      width: rect.width,
+      height: rect.height
+    };
+  },
+
+  /**
+   * 檢查元素是否可見
+   * @param {HTMLElement} element - DOM 元素
+   * @returns {boolean} 是否可見
+   */
+  isVisible(element) {
+    if (!element) return false;
+    
+    const style = element.style || {};
+    return style.display !== 'none' && 
+           style.visibility !== 'hidden' && 
+           style.opacity !== '0';
+  }
+};
+
 // 匯出所有工具函式
 module.exports = {
   StringUtils,
@@ -487,5 +796,7 @@ module.exports = {
   PathUtils,
   PerformanceUtils,
   ValidationUtils,
-  FormatUtils
+  FormatUtils,
+  KeyboardUtils,
+  ElementUtils
 };

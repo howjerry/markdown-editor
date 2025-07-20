@@ -94,6 +94,69 @@ const EDITOR_CONFIG = {
   VIEW_MODES: ['edit', 'preview', 'split']
 };
 
+// Markdown 設定常數
+const MARKDOWN_CONFIG = {
+  // 解析選項
+  DEFAULT_BREAKS: true,
+  DEFAULT_GFM: true,
+  DEFAULT_SANITIZE: false,
+  DEFAULT_SMART_LISTS: true,
+  DEFAULT_SMARTYPANTS: false,
+  DEFAULT_XHTML: false,
+  DEFAULT_HEADER_IDS: true,
+  DEFAULT_MANGLE: false,
+  DEFAULT_PEDANTIC: false,
+  
+  // 語法高亮選項
+  DEFAULT_HIGHLIGHT: true,
+  DEFAULT_THEME: 'default',
+  DEFAULT_LINE_NUMBERS: false,
+  
+  // 功能開關
+  ENABLE_TABLES: true,
+  ENABLE_TASK_LISTS: true,
+  ENABLE_MATH: false,
+  ENABLE_MERMAID: false,
+  
+  // 快取設定
+  PARSE_CACHE_SIZE: 50,
+  HIGHLIGHT_CACHE_SIZE: 100,
+  
+  // 支援的程式語言
+  SUPPORTED_LANGUAGES: [
+    'javascript', 'typescript', 'jsx', 'tsx',
+    'python', 'java', 'csharp', 'cpp', 'c',
+    'go', 'rust', 'php', 'ruby', 'swift', 'kotlin',
+    'css', 'scss', 'html', 'xml', 'json', 'yaml',
+    'markdown', 'bash', 'sql'
+  ],
+  
+  // CSS 類別
+  CSS_CLASSES: {
+    CODE_BLOCK: 'code-block',
+    INLINE_CODE: 'inline-code',
+    MARKDOWN_LINK: 'markdown-link',
+    MARKDOWN_IMAGE: 'markdown-image',
+    MARKDOWN_TABLE: 'markdown-table',
+    TABLE_WRAPPER: 'table-wrapper',
+    TASK_LIST_ITEM: 'task-list-item',
+    TASK_CHECKBOX: 'task-checkbox',
+    MARKDOWN_BLOCKQUOTE: 'markdown-blockquote',
+    MARKDOWN_HR: 'markdown-hr',
+    MARKDOWN_ERROR: 'markdown-error',
+    BROKEN_IMAGE: 'broken-image',
+    HEADING_PREFIX: 'heading-',
+    MD_HEADING: 'md-heading',
+    MD_HEADING_TEXT: 'md-heading-text',
+    MD_BOLD: 'md-bold',
+    MD_BOLD_MARKER: 'md-bold-marker',
+    MD_ITALIC: 'md-italic',
+    MD_ITALIC_MARKER: 'md-italic-marker',
+    MD_INLINE_CODE: 'md-inline-code',
+    MD_CODE_MARKER: 'md-code-marker'
+  }
+};
+
 // 主題設定常數
 const THEME_CONFIG = {
   // 可用主題
@@ -389,7 +452,30 @@ const EVENTS = {
     SEARCH_NAVIGATE: 'editor:search-navigate',
     UNDO: 'editor:undo',
     REDO: 'editor:redo',
-    STATISTICS_UPDATED: 'editor:statistics-updated'
+    STATISTICS_UPDATED: 'editor:statistics-updated',
+    PREVIEW_UPDATED: 'editor:preview-updated',
+    PREVIEW_RENDERED: 'editor:preview-rendered',
+    SYNC_SCROLL: 'editor:sync-scroll',
+    ERROR: 'editor:error',
+    // 工具列事件
+    BUTTON_CLICKED: 'editor:button-clicked',
+    SHORTCUT_USED: 'editor:shortcut-used',
+    TOOLBAR_SHOWN: 'editor:toolbar-shown',
+    TOOLBAR_HIDDEN: 'editor:toolbar-hidden',
+    THEME_CHANGED: 'editor:theme-changed',
+    BUTTON_ADDED: 'editor:button-added',
+    BUTTON_REMOVED: 'editor:button-removed',
+    SHORTCUT_REGISTERED: 'editor:shortcut-registered',
+    SHORTCUT_UNREGISTERED: 'editor:shortcut-unregistered',
+    SHORTCUTS_TOGGLED: 'editor:shortcuts-toggled',
+    BREAKPOINT_CHANGED: 'editor:breakpoint-changed',
+    CONTENT_SAVED: 'editor:content-saved',
+    VERSION_CREATED: 'editor:version-created',
+    VERSION_RESTORED: 'editor:version-restored',
+    VERSION_DELETED: 'editor:version-deleted',
+    CONFLICT_DETECTED: 'editor:conflict-detected',
+    CONFLICT_RESOLUTION_NEEDED: 'editor:conflict-resolution-needed',
+    EXTERNAL_CHANGE_DETECTED: 'editor:external-change-detected'
   },
   
   // 設定事件
@@ -467,12 +553,68 @@ const MIGRATION_CONFIG = {
   LEGACY_DATA_FILE: 'legacy_data.json'
 };
 
+// 工具列配置
+const TOOLBAR_CONFIG = {
+  DEFAULT_POSITION: 'top',
+  POSITIONS: ['top', 'bottom', 'floating'],
+  BUTTON_SIZE: {
+    SMALL: 24,
+    MEDIUM: 32,
+    LARGE: 40
+  },
+  THEMES: ['default', 'dark', 'light'],
+  BREAKPOINTS: {
+    MOBILE: 768,
+    TABLET: 1024,
+    DESKTOP: 1025
+  },
+  BUTTON_GROUPS: ['file', 'edit', 'format', 'insert', 'view', 'tools'],
+  DEFAULT_HIDDEN_ON_MOBILE: ['format']
+};
+
+// 鍵盤配置
+const KEYBOARD_CONFIG = {
+  MODIFIER_KEYS: ['ctrl', 'shift', 'alt', 'meta'],
+  SPECIAL_KEYS: {
+    ENTER: 'Enter',
+    ESCAPE: 'Escape',
+    TAB: 'Tab',
+    SPACE: 'Space',
+    DELETE: 'Delete',
+    BACKSPACE: 'Backspace',
+    F1: 'F1',
+    F2: 'F2',
+    F3: 'F3',
+    F4: 'F4',
+    F5: 'F5',
+    F6: 'F6',
+    F7: 'F7',
+    F8: 'F8',
+    F9: 'F9',
+    F10: 'F10',
+    F11: 'F11',
+    F12: 'F12'
+  },
+  NORMALIZATION_MAP: {
+    'CommandOrControl': 'ctrl',
+    'CmdOrCtrl': 'ctrl',
+    'Command': 'meta',
+    'Cmd': 'meta',
+    'Control': 'ctrl',
+    'Ctrl': 'ctrl',
+    'Option': 'alt',
+    'Alt': 'alt',
+    'Shift': 'shift'
+  }
+};
+
 // 匯出所有常數
 module.exports = {
   APP_INFO,
   PATHS,
   WINDOW_CONFIG,
   EDITOR_CONFIG,
+  MARKDOWN_CONFIG,
   THEME_CONFIG,
   LANGUAGE_CONFIG,
   FILE_CONFIG,
@@ -481,6 +623,8 @@ module.exports = {
   BACKUP_CONFIG,
   PERFORMANCE_CONFIG,
   SHORTCUTS_CONFIG,
+  TOOLBAR_CONFIG,
+  KEYBOARD_CONFIG,
   ERROR_CODES,
   EVENTS,
   LOG_CONFIG,

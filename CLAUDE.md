@@ -23,9 +23,10 @@
     - ❌ Avoid: Using English for general explanations or mixing languages unnecessarily.
         
 - **Code Quality**: Follow Clean Code principles and maintain consistent coding standards.
-    
 
-## Execution Principles
+--- 
+
+# Execution Principles
 
 Follow these instructions for user requests related to specification tasks. The user may ask to execute tasks or simply ask general questions about the tasks.
 
@@ -86,6 +87,7 @@ For example, the user may ask what the next task is for a particular feature. In
     - `[TaskID] Task Title`
     - Example: `[TASK-123] Implement User Authentication Module`
 
+---
 
 ## 專案概述
 

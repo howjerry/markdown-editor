@@ -6,7 +6,7 @@ next_task: "2.6"
 documentation_status: "Completed"
 documentation_next_task: "2.6"
 testing_hook: "Completed"
-git_commit_hook: "Pending"
+git_commit_hook: "Completed"
 ---
 */
 
