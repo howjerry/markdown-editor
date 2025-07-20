@@ -1,11 +1,11 @@
 /*
 ---
 task_id: "2.6.2"
-status: "In Progress"
+status: "Completed"
 next_task: "2.6.3"
-documentation_status: "In Progress"
+documentation_status: "Completed"
 documentation_next_task: "2.6.3"
-testing_hook: "Pending"
+testing_hook: "Completed"
 git_commit_hook: "Pending"
 ---
 */
@@ -776,14 +776,18 @@ class Sidebar {
       
       switch (this.state.sortBy) {
         case 'title':
-          result = a.title.localeCompare(b.title);
+          result = (a.title || '').localeCompare(b.title || '');
           break;
         case 'created':
-          result = a.created.getTime() - b.created.getTime();
+          const aCreated = a.created ? new Date(a.created).getTime() : 0;
+          const bCreated = b.created ? new Date(b.created).getTime() : 0;
+          result = aCreated - bCreated;
           break;
         case 'modified':
         default:
-          result = a.modified.getTime() - b.modified.getTime();
+          const aModified = a.modified ? new Date(a.modified).getTime() : 0;
+          const bModified = b.modified ? new Date(b.modified).getTime() : 0;
+          result = aModified - bModified;
           break;
       }
       
@@ -1329,6 +1333,18 @@ class Sidebar {
    * 格式化日期
    */
   formatDate(date) {
+    if (!date) return '--';
+    
+    // 確保 date 是 Date 物件
+    if (!(date instanceof Date)) {
+      date = new Date(date);
+    }
+    
+    // 檢查是否為有效日期
+    if (isNaN(date.getTime())) {
+      return '--';
+    }
+    
     const now = new Date();
     const diff = now.getTime() - date.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));

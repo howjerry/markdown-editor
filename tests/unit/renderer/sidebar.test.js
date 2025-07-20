@@ -355,7 +355,13 @@ describe('Sidebar 類別測試', () => {
     });
 
     test('updateNote 應該更新筆記', () => {
-      const note = { id: '1', title: '原標題', content: '原內容', tags: [] };
+      const note = { 
+        id: '1', 
+        title: '原標題', 
+        content: '原內容', 
+        tags: [],
+        modified: new Date('2024-01-15')
+      };
       sidebar.state.notes = [note];
       
       sidebar.updateNote('1', { title: '新標題' });
@@ -365,8 +371,18 @@ describe('Sidebar 類別測試', () => {
     });
 
     test('removeNote 應該移除筆記', () => {
-      const note1 = { id: '1', title: '筆記1', tags: [] };
-      const note2 = { id: '2', title: '筆記2', tags: [] };
+      const note1 = { 
+        id: '1', 
+        title: '筆記1', 
+        tags: [],
+        modified: new Date('2024-01-15')
+      };
+      const note2 = { 
+        id: '2', 
+        title: '筆記2', 
+        tags: [],
+        modified: new Date('2024-01-16')
+      };
       sidebar.state.notes = [note1, note2];
       sidebar.state.selectedNote = note1;
       
@@ -636,8 +652,20 @@ describe('Sidebar 類別測試', () => {
 
     test('搜尋空字串應該顯示所有筆記', () => {
       sidebar.state.notes = [
-        { id: '1', title: '筆記1', content: '內容1', tags: [] }, 
-        { id: '2', title: '筆記2', content: '內容2', tags: [] }
+        { 
+          id: '1', 
+          title: '筆記1', 
+          content: '內容1', 
+          tags: [],
+          modified: new Date('2024-01-15')
+        }, 
+        { 
+          id: '2', 
+          title: '筆記2', 
+          content: '內容2', 
+          tags: [],
+          modified: new Date('2024-01-16')
+        }
       ];
       
       sidebar.performSearch('');
