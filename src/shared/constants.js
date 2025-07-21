@@ -478,6 +478,19 @@ const EVENTS = {
     EXTERNAL_CHANGE_DETECTED: 'editor:external-change-detected'
   },
   
+  // UI 事件
+  UI: {
+    THEME_CHANGED: 'ui:theme-changed',
+    BREAKPOINT_CHANGED: 'ui:breakpoint-changed',
+    SIDEBAR_TOGGLED: 'ui:sidebar-toggled',
+    TOOLBAR_TOGGLED: 'ui:toolbar-toggled',
+    ZEN_MODE_TOGGLED: 'ui:zen-mode-toggled',
+    ANIMATION_TOGGLED: 'ui:animation-toggled',
+    MODAL_OPENED: 'ui:modal-opened',
+    MODAL_CLOSED: 'ui:modal-closed',
+    LOADING_STATE_CHANGED: 'ui:loading-state-changed'
+  },
+  
   // 設定事件
   SETTINGS: {
     CHANGED: 'settings:changed',
