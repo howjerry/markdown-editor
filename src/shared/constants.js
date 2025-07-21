@@ -493,7 +493,9 @@ const EVENTS = {
   
   // 設定事件
   SETTINGS: {
+    INITIALIZED: 'settings:initialized',
     CHANGED: 'settings:changed',
+    BULK_CHANGED: 'settings:bulk-changed',
     RESET: 'settings:reset',
     IMPORTED: 'settings:imported',
     EXPORTED: 'settings:exported'
