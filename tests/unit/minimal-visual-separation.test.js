@@ -1,11 +1,11 @@
 /**
  * ---
- * status: Pending
+ * status: Completed
  * next_task: 6.1 創建基礎動畫關鍵影格
- * documentation_status: Pending
+ * documentation_status: Completed
  * documentation_next_task: 無
- * testing_hook: Pending
- * git_commit_hook: Pending
+ * testing_hook: Completed
+ * git_commit_hook: Completed
  * ---
  * 
  * 極簡主題編輯器和預覽區視覺區隔測試
