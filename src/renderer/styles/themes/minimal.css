@@ -700,6 +700,222 @@ git_commit_hook: Completed
   }
 }
 
+/* ===========================
+   漸進式載入動畫系統
+   =========================== */
+
+/* 內容區塊漸進式載入 */
+[data-theme="minimal"] .content-block {
+  /* 使用已定義的動畫關鍵影格 */
+  animation: var(--animation-fade-in);
+  animation-fill-mode: both; /* 保持動畫前後狀態 */
+  
+  /* 效能優化 */
+  will-change: opacity, transform;
+}
+
+/* 使用 staggerIn 動畫實現更平滑的載入效果 */
+[data-theme="minimal"] .content-block--stagger {
+  animation: staggerIn var(--transition-slow) var(--ease-minimal-out);
+  animation-fill-mode: both;
+}
+
+/* 基礎延遲載入 - 前 10 個元素 */
+[data-theme="minimal"] .content-block:nth-child(1) { animation-delay: 0ms; }
+[data-theme="minimal"] .content-block:nth-child(2) { animation-delay: 100ms; }
+[data-theme="minimal"] .content-block:nth-child(3) { animation-delay: 200ms; }
+[data-theme="minimal"] .content-block:nth-child(4) { animation-delay: 300ms; }
+[data-theme="minimal"] .content-block:nth-child(5) { animation-delay: 400ms; }
+[data-theme="minimal"] .content-block:nth-child(6) { animation-delay: 500ms; }
+[data-theme="minimal"] .content-block:nth-child(7) { animation-delay: 600ms; }
+[data-theme="minimal"] .content-block:nth-child(8) { animation-delay: 700ms; }
+[data-theme="minimal"] .content-block:nth-child(9) { animation-delay: 800ms; }
+[data-theme="minimal"] .content-block:nth-child(10) { animation-delay: 900ms; }
+
+/* 10 個以後的元素使用固定延遲 */
+[data-theme="minimal"] .content-block:nth-child(n+11) { 
+  animation-delay: 1000ms; 
+}
+
+/* 文章段落載入 - 更細膩的效果 */
+[data-theme="minimal"] .content-paragraph {
+  animation: slideUp var(--transition-slower) var(--ease-minimal);
+  animation-fill-mode: both;
+}
+
+/* 段落延遲載入 - 較短的延遲間隔 */
+[data-theme="minimal"] .content-paragraph:nth-child(1) { animation-delay: 0ms; }
+[data-theme="minimal"] .content-paragraph:nth-child(2) { animation-delay: 50ms; }
+[data-theme="minimal"] .content-paragraph:nth-child(3) { animation-delay: 100ms; }
+[data-theme="minimal"] .content-paragraph:nth-child(4) { animation-delay: 150ms; }
+[data-theme="minimal"] .content-paragraph:nth-child(5) { animation-delay: 200ms; }
+[data-theme="minimal"] .content-paragraph:nth-child(n+6) { animation-delay: 250ms; }
+
+/* 標題載入 - 更顯著的效果 */
+[data-theme="minimal"] .content-heading {
+  animation: slideFadeIn var(--transition-slow) var(--ease-minimal-bounce);
+  animation-fill-mode: both;
+}
+
+/* 標題延遲載入 */
+[data-theme="minimal"] .content-heading:nth-child(odd) { animation-delay: 100ms; }
+[data-theme="minimal"] .content-heading:nth-child(even) { animation-delay: 200ms; }
+
+/* 卡片式內容載入 */
+[data-theme="minimal"] .content-card {
+  animation: scaleIn var(--transition-base) var(--ease-minimal-out);
+  animation-fill-mode: both;
+}
+
+/* 卡片網格延遲載入 - 對角線模式 */
+[data-theme="minimal"] .content-grid > .content-card:nth-child(1) { animation-delay: 0ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(2) { animation-delay: 100ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(3) { animation-delay: 200ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(4) { animation-delay: 150ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(5) { animation-delay: 250ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(6) { animation-delay: 350ms; }
+[data-theme="minimal"] .content-grid > .content-card:nth-child(n+7) { animation-delay: 400ms; }
+
+/* 列表項目載入 */
+[data-theme="minimal"] .content-list-item {
+  animation: slideInLeft var(--transition-fast) var(--ease-minimal);
+  animation-fill-mode: both;
+}
+
+/* 列表項目延遲載入 - 快速連續 */
+[data-theme="minimal"] .content-list-item:nth-child(1) { animation-delay: 0ms; }
+[data-theme="minimal"] .content-list-item:nth-child(2) { animation-delay: 50ms; }
+[data-theme="minimal"] .content-list-item:nth-child(3) { animation-delay: 100ms; }
+[data-theme="minimal"] .content-list-item:nth-child(4) { animation-delay: 150ms; }
+[data-theme="minimal"] .content-list-item:nth-child(5) { animation-delay: 200ms; }
+[data-theme="minimal"] .content-list-item:nth-child(6) { animation-delay: 250ms; }
+[data-theme="minimal"] .content-list-item:nth-child(7) { animation-delay: 300ms; }
+[data-theme="minimal"] .content-list-item:nth-child(8) { animation-delay: 350ms; }
+[data-theme="minimal"] .content-list-item:nth-child(n+9) { animation-delay: 400ms; }
+
+/* 側邊欄內容載入 */
+[data-theme="minimal"] .sidebar-item {
+  animation: slideInLeft var(--transition-base) var(--ease-minimal-out);
+  animation-fill-mode: both;
+}
+
+/* 側邊欄項目延遲載入 */
+[data-theme="minimal"] .sidebar-item:nth-child(1) { animation-delay: 200ms; }
+[data-theme="minimal"] .sidebar-item:nth-child(2) { animation-delay: 250ms; }
+[data-theme="minimal"] .sidebar-item:nth-child(3) { animation-delay: 300ms; }
+[data-theme="minimal"] .sidebar-item:nth-child(4) { animation-delay: 350ms; }
+[data-theme="minimal"] .sidebar-item:nth-child(n+5) { animation-delay: 400ms; }
+
+/* 圖片和媒體載入 */
+[data-theme="minimal"] .content-media {
+  animation: fadeIn var(--transition-slower) var(--ease-minimal);
+  animation-fill-mode: both;
+  animation-delay: 300ms; /* 基礎延遲，等待主要內容載入 */
+}
+
+/* 互動元素載入 - 最後載入 */
+[data-theme="minimal"] .content-interactive {
+  animation: bounceIn var(--transition-base) var(--ease-minimal-bounce);
+  animation-fill-mode: both;
+  animation-delay: 500ms;
+}
+
+/* 頁面級別載入協調 */
+[data-theme="minimal"] .page-header {
+  animation: slideDown var(--transition-base) var(--ease-minimal-out);
+  animation-fill-mode: both;
+  animation-delay: 0ms;
+}
+
+[data-theme="minimal"] .page-content {
+  animation: fadeIn var(--transition-slow) var(--ease-minimal);
+  animation-fill-mode: both;
+  animation-delay: 100ms;
+}
+
+[data-theme="minimal"] .page-footer {
+  animation: slideUp var(--transition-base) var(--ease-minimal-out);
+  animation-fill-mode: both;
+  animation-delay: 200ms;
+}
+
+/* 載入狀態類別 - 可由 JavaScript 控制 */
+[data-theme="minimal"] .is-loading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-theme="minimal"] .is-loaded {
+  animation: fadeIn var(--transition-fast) var(--ease-minimal);
+}
+
+/* 骨架屏載入效果 */
+[data-theme="minimal"] .skeleton-loading {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-variant);
+}
+
+[data-theme="minimal"] .skeleton-loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.05) 50%,
+    transparent 100%
+  );
+  animation: skeleton-shimmer 1.5s infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    left: 100%;
+  }
+}
+
+/* 確保內容可讀性 - 動畫期間保持佈局 */
+[data-theme="minimal"] [class*="content-"] {
+  /* 避免內容跳動 */
+  transform-origin: center top;
+  
+  /* 保持文字可讀性 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 減少動畫模式 - 立即顯示所有內容 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="minimal"] .content-block,
+  [data-theme="minimal"] .content-paragraph,
+  [data-theme="minimal"] .content-heading,
+  [data-theme="minimal"] .content-card,
+  [data-theme="minimal"] .content-list-item,
+  [data-theme="minimal"] .sidebar-item,
+  [data-theme="minimal"] .content-media,
+  [data-theme="minimal"] .content-interactive,
+  [data-theme="minimal"] .page-header,
+  [data-theme="minimal"] .page-content,
+  [data-theme="minimal"] .page-footer {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  
+  [data-theme="minimal"] .skeleton-loading::after {
+    animation: none !important;
+  }
+}
+
+/* 效能優化 - 動畫完成後清理 */
+[data-theme="minimal"] .animation-complete {
+  animation: none;
+  will-change: auto;
+}
+
 /* 章節標記系統 - 將在任務 7.x 中實作 */
 
 /* 其他組件優化 - 將在任務 8.x 中實作 */

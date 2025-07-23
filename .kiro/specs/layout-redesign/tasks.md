@@ -116,7 +116,7 @@
   - 定義其他必要的動畫關鍵影格
   - (Covers Req: 2.5, 4.4)
 
-- [ ] 6.2 實作滾動觸發動畫系統
+- [x] 6.2 實作滾動觸發動畫系統
   - 創建 `.animate-on-scroll` 類別樣式
   - 定義初始狀態和觸發後狀態
   - 整合 Intersection Observer（僅 CSS 部分）
