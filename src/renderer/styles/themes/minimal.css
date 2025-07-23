@@ -2336,6 +2336,71 @@ git_commit_hook: Completed
 }
 
 /* ============================================================================
+   響應式過渡優化 - 防止佈局跳動
+   ============================================================================ */
+
+/* 通用過渡優化，確保平滑過渡 */
+[data-theme="minimal"] .app-shell,
+[data-theme="minimal"] .sidebar,
+[data-theme="minimal"] .main-content,
+[data-theme="minimal"] .editor-panel,
+[data-theme="minimal"] .editor-content {
+  transition: all var(--transition-base) var(--ease-minimal-out);
+  will-change: auto;
+}
+
+/* 在視窗調整時保持佈局穩定 */
+[data-theme="minimal"] .app-shell {
+  contain: layout;
+  position: relative;
+}
+
+/* 防止內容溢出造成的跳動 */
+[data-theme="minimal"] .main-content {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 確保文字不會造成意外換行 */
+[data-theme="minimal"] .editor-textarea,
+[data-theme="minimal"] .preview-content {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* 側邊欄過渡時的層疊上下文優化 */
+[data-theme="minimal"] .sidebar {
+  transform: translateZ(0); /* 創建新的層疊上下文 */
+  backface-visibility: hidden;
+}
+
+/* 防止工具列在響應式切換時閃爍 */
+[data-theme="minimal"] .editor-toolbar {
+  transform: translateZ(0);
+  will-change: height, padding;
+}
+
+/* 內容區域的響應式過渡優化 */
+[data-theme="minimal"] .editor-content {
+  contain: layout style;
+}
+
+/* 滾動容器的性能優化 */
+[data-theme="minimal"] .sidebar-content,
+[data-theme="minimal"] .editor-textarea,
+[data-theme="minimal"] .preview-content {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* 減少重繪的優化 */
+[data-theme="minimal"] .notification-container {
+  contain: strict;
+  will-change: transform;
+}
+
+/* ============================================================================
    行動裝置響應式設計 (768px 以下)
    ============================================================================ */
 
@@ -2910,6 +2975,23 @@ git_commit_hook: Completed
     font-size: var(--font-size-md);
     line-height: var(--line-height-normal);
     max-width: none;
+  }
+  
+  /* 平板版過渡優化 */
+  [data-theme="minimal"] .app-shell:hover {
+    grid-template-columns: var(--sidebar-width-expanded) 1fr;
+    transition-delay: 150ms; /* 避免意外觸發 */
+  }
+  
+  /* 平板版側邊欄內容過渡延遲 */
+  [data-theme="minimal"] .app-shell:hover .sidebar .sidebar-content {
+    transition-delay: 100ms;
+  }
+  
+  /* 平板版性能優化 */
+  [data-theme="minimal"] .editor-textarea,
+  [data-theme="minimal"] .preview-panel {
+    contain: layout style paint;
   }
   
   [data-theme="minimal"] .preview-panel .markdown-body h1 {
