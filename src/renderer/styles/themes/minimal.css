@@ -916,7 +916,247 @@ git_commit_hook: Completed
   will-change: auto;
 }
 
-/* 章節標記系統 - 將在任務 7.x 中實作 */
+/* ===========================
+   章節標記系統
+   =========================== */
+
+/* 大號數字章節標記 */
+[data-theme="minimal"] .section-number {
+  /* 絕對定位於章節左側 */
+  position: absolute;
+  left: -120px;
+  top: 0;
+  
+  /* 大號字體設定 */
+  font-size: 120px;
+  font-weight: 100;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1;
+  
+  /* 低透明度效果 */
+  color: var(--color-text-tertiary);
+  opacity: 0.1;
+  
+  /* 過渡效果 */
+  transition: all var(--transition-slow) var(--ease-minimal);
+  
+  /* 防止選取和干擾 */
+  user-select: none;
+  pointer-events: none;
+  
+  /* Z-index 確保在背景層 */
+  z-index: 0;
+}
+
+/* 章節容器樣式 */
+[data-theme="minimal"] .section {
+  position: relative;
+  padding-left: var(--content-padding-md);
+  
+  /* 確保內容在章節數字之上 */
+  z-index: 1;
+}
+
+/* Hover 效果 - 增加章節數字的存在感 */
+[data-theme="minimal"] .section:hover .section-number {
+  opacity: 0.3;
+  transform: translateX(10px);
+}
+
+/* 替代樣式 - 右側對齊 */
+[data-theme="minimal"] .section-number--right {
+  left: auto;
+  right: -120px;
+  text-align: right;
+}
+
+/* 替代樣式 - 置中大標 */
+[data-theme="minimal"] .section-number--centered {
+  position: relative;
+  left: auto;
+  right: auto;
+  text-align: center;
+  display: block;
+  margin-bottom: var(--section-gap-md);
+  opacity: 0.15;
+}
+
+/* 小節數字標記 */
+[data-theme="minimal"] .subsection-number {
+  position: absolute;
+  left: -60px;
+  top: 0.2em;
+  
+  font-size: 48px;
+  font-weight: 200;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1;
+  
+  color: var(--color-text-tertiary);
+  opacity: 0.15;
+  
+  transition: all var(--transition-base) var(--ease-minimal);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 小節 hover 效果 */
+[data-theme="minimal"] .subsection:hover .subsection-number {
+  opacity: 0.4;
+  transform: translateX(5px);
+}
+
+/* 章節標題樣式 */
+[data-theme="minimal"] .section-heading {
+  font-size: 36px;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--section-gap-sm);
+  
+  /* 確保標題可讀性 */
+  position: relative;
+  z-index: 2;
+}
+
+/* 小節標題樣式 */
+[data-theme="minimal"] .subsection-heading {
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--content-padding-md);
+  
+  position: relative;
+  z-index: 2;
+}
+
+/* 羅馬數字變體 */
+[data-theme="minimal"] .section-number--roman {
+  font-weight: 300;
+  letter-spacing: 0.1em;
+}
+
+/* 裝飾性邊框 */
+[data-theme="minimal"] .section-number--bordered {
+  border: 2px solid var(--color-border);
+  padding: 20px;
+  border-radius: 50%;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* 漸變效果 */
+[data-theme="minimal"] .section-number--gradient {
+  background: linear-gradient(
+    135deg,
+    var(--color-text-primary) 0%,
+    transparent 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0.2;
+}
+
+/* 動畫載入效果 */
+[data-theme="minimal"] .section-number--animated {
+  animation: fadeIn var(--transition-slower) var(--ease-minimal-out);
+  animation-delay: 300ms;
+  animation-fill-mode: both;
+}
+
+/* 響應式調整 - 平板 */
+@media (max-width: 1200px) {
+  [data-theme="minimal"] .section-number {
+    font-size: 80px;
+    left: -80px;
+  }
+  
+  [data-theme="minimal"] .subsection-number {
+    font-size: 36px;
+    left: -45px;
+  }
+  
+  [data-theme="minimal"] .section-number--right {
+    right: -80px;
+  }
+}
+
+/* 響應式調整 - 行動裝置 */
+@media (max-width: 767px) {
+  /* 行動裝置上改為背景水印樣式 */
+  [data-theme="minimal"] .section-number {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 200px;
+    opacity: 0.03;
+    z-index: 0;
+  }
+  
+  [data-theme="minimal"] .section:hover .section-number {
+    opacity: 0.05;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  
+  [data-theme="minimal"] .subsection-number {
+    display: none; /* 行動裝置隱藏小節數字 */
+  }
+  
+  [data-theme="minimal"] .section {
+    padding-left: var(--content-padding-sm);
+  }
+}
+
+/* 列印樣式 */
+@media print {
+  [data-theme="minimal"] .section-number,
+  [data-theme="minimal"] .subsection-number {
+    opacity: 0.1 !important;
+    transform: none !important;
+  }
+}
+
+/* 無障礙設計 - 確保螢幕閱讀器忽略裝飾性數字 */
+[data-theme="minimal"] .section-number::before,
+[data-theme="minimal"] .subsection-number::before {
+  content: attr(data-section);
+  speak: none;
+  aria-hidden: true;
+}
+
+/* 搭配滾動動畫使用 */
+[data-theme="minimal"] .section.animate-on-scroll .section-number {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all var(--transition-slower) var(--ease-minimal-out);
+}
+
+[data-theme="minimal"] .section.animate-on-scroll.in-view .section-number {
+  opacity: 0.1;
+  transform: translateX(0);
+}
+
+/* 特殊效果 - 描邊文字 */
+[data-theme="minimal"] .section-number--outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-text-tertiary);
+  text-stroke: 2px var(--color-text-tertiary);
+  opacity: 0.2;
+}
+
+/* 章節間距調整 */
+[data-theme="minimal"] .section + .section {
+  margin-top: var(--section-gap-xl);
+}
+
+[data-theme="minimal"] .subsection + .subsection {
+  margin-top: var(--section-gap-lg);
+}
 
 /* 其他組件優化 - 將在任務 8.x 中實作 */
 
