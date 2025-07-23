@@ -2703,10 +2703,420 @@ git_commit_hook: Completed
   }
 }
 
-/* 平板裝置表單適配 */
+/* ============================================================================
+   平板裝置響應式設計 (768px - 1024px)
+   ============================================================================ */
+
 @media (min-width: 768px) and (max-width: 1023px) {
+  /* 基礎變數覆寫 - 平板版優化 */
+  :root[data-theme="minimal"] {
+    /* 平板版間距系統 */
+    --content-padding-xs: 16px;
+    --content-padding-sm: 20px;
+    --content-padding-md: 24px;
+    --content-padding-lg: 32px;
+    --content-padding-xl: 40px;
+    
+    /* 平板版字體系統 */
+    --font-size-xs: 13px;
+    --font-size-sm: 15px;
+    --font-size-md: 17px;
+    --font-size-lg: 19px;
+    --font-size-xl: 22px;
+    --font-size-2xl: 26px;
+    --font-size-3xl: 30px;
+    
+    /* 平板版行高 */
+    --line-height-tight: 1.3;
+    --line-height-normal: 1.6;
+    --line-height-relaxed: 1.8;
+    
+    /* 側邊欄平板版寬度 */
+    --sidebar-width-collapsed: 60px;
+    --sidebar-width-expanded: 280px;
+    
+    /* 平板版動畫速度 */
+    --transition-base: 250ms;
+    --transition-slow: 400ms;
+  }
+  
+  /* AppShell 平板版佈局 */
+  [data-theme="minimal"] .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width-collapsed) 1fr;
+    grid-template-rows: 1fr;
+    height: 100vh;
+    overflow: hidden;
+    transition: grid-template-columns var(--transition-slow) var(--ease-minimal-out);
+  }
+  
+  /* 側邊欄懸停展開效果 */
+  [data-theme="minimal"] .app-shell:hover {
+    grid-template-columns: var(--sidebar-width-expanded) 1fr;
+  }
+  
+  /* 側邊欄平板版 - 可摺疊模式 */
+  [data-theme="minimal"] .sidebar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--color-background);
+    border-right: 1px solid var(--color-border);
+    overflow: hidden;
+    transition: all var(--transition-slow) var(--ease-minimal-out);
+  }
+  
+  /* 側邊欄內容平板版 */
+  [data-theme="minimal"] .sidebar .sidebar-content {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all var(--transition-slow) var(--ease-minimal-out);
+    padding: var(--content-padding-lg);
+    width: var(--sidebar-width-expanded);
+    height: 100%;
+    overflow-y: auto;
+  }
+  
+  /* 側邊欄懸停時顯示內容 */
+  [data-theme="minimal"] .app-shell:hover .sidebar .sidebar-content {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  /* 側邊欄圖示區域 */
+  [data-theme="minimal"] .sidebar .sidebar-icons {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width-collapsed);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--content-padding-lg) 0;
+    gap: var(--content-padding-md);
+    background: var(--color-background);
+    z-index: 2;
+  }
+  
+  /* 側邊欄圖示按鈕 */
+  [data-theme="minimal"] .sidebar .sidebar-icon {
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: 2px solid var(--color-border);
+    color: var(--color-text-primary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-base) var(--ease-minimal);
+  }
+  
+  [data-theme="minimal"] .sidebar .sidebar-icon:hover {
+    background: var(--color-text-primary);
+    color: var(--color-background);
+  }
+  
+  [data-theme="minimal"] .sidebar .sidebar-icon.active {
+    background: var(--color-text-primary);
+    color: var(--color-background);
+  }
+  
+  /* 主內容區域平板版 */
+  [data-theme="minimal"] .main-content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  
+  /* 編輯器面板平板版 */
+  [data-theme="minimal"] .editor-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--content-padding-md);
+    min-height: 0;
+  }
+  
+  /* 編輯器工具列平板版 */
+  [data-theme="minimal"] .editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--content-padding-sm);
+    padding: var(--content-padding-md);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--content-padding-md);
+  }
+  
+  [data-theme="minimal"] .editor-toolbar .toolbar-group {
+    display: flex;
+    gap: 8px;
+  }
+  
+  [data-theme="minimal"] .editor-toolbar button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 2px solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all var(--transition-base) var(--ease-minimal);
+  }
+  
+  [data-theme="minimal"] .editor-toolbar button:hover {
+    background: var(--color-text-primary);
+    color: var(--color-background);
+  }
+  
+  /* 編輯器內容區域平板版 */
+  [data-theme="minimal"] .editor-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--content-padding-lg);
+    min-height: 0;
+    overflow: hidden;
+  }
+  
+  /* 編輯器文字區域平板版 */
+  [data-theme="minimal"] .editor-textarea {
+    padding: var(--content-padding-lg);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
+    border: 1px solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    resize: none;
+    outline: none;
+    overflow-y: auto;
+  }
+  
+  /* 預覽區域平板版 */
+  [data-theme="minimal"] .preview-panel {
+    padding: var(--content-padding-lg);
+    overflow-y: auto;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+  }
+  
+  /* 預覽內容優化 */
+  [data-theme="minimal"] .preview-panel .markdown-body {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
+    max-width: none;
+  }
+  
+  [data-theme="minimal"] .preview-panel .markdown-body h1 {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--content-padding-md);
+  }
+  
+  [data-theme="minimal"] .preview-panel .markdown-body h2 {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--content-padding-sm);
+  }
+  
+  [data-theme="minimal"] .preview-panel .markdown-body h3 {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--content-padding-sm);
+  }
+  
+  [data-theme="minimal"] .preview-panel .markdown-body p {
+    margin-bottom: var(--content-padding-md);
+  }
+  
+  /* 筆記列表平板版 */
+  [data-theme="minimal"] .note-list {
+    padding: var(--content-padding-md);
+  }
+  
+  [data-theme="minimal"] .note-item {
+    padding: var(--content-padding-md);
+    margin-bottom: var(--content-padding-sm);
+    min-height: 44px;
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-base) var(--ease-minimal);
+  }
+  
+  [data-theme="minimal"] .note-item:hover {
+    background: var(--color-hover);
+    border-color: var(--color-text-primary);
+  }
+  
+  [data-theme="minimal"] .note-item-title {
+    font-size: var(--font-size-lg);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+  
+  [data-theme="minimal"] .note-item-preview {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    color: var(--color-text-secondary);
+  }
+  
+  /* 搜尋介面平板版調整 */
+  [data-theme="minimal"] .search-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: var(--content-padding-lg);
+  }
+  
+  [data-theme="minimal"] .search-input {
+    height: 44px;
+    font-size: var(--font-size-md);
+    padding: 0 var(--content-padding-md);
+  }
+  
+  [data-theme="minimal"] .search-results {
+    margin-top: var(--content-padding-lg);
+    max-width: 600px;
+  }
+  
+  [data-theme="minimal"] .search-result-item {
+    padding: var(--content-padding-md);
+    min-height: 44px;
+    font-size: var(--font-size-md);
+  }
+  
+  /* 通知系統平板版調整 */
+  [data-theme="minimal"] .notification-container {
+    max-width: 360px;
+    right: var(--content-padding-lg);
+    top: var(--content-padding-lg);
+  }
+  
+  [data-theme="minimal"] .notification {
+    min-width: 300px;
+    padding: var(--content-padding-md);
+  }
+  
+  /* 表單元素平板版調整 */
+  [data-theme="minimal"] .btn {
+    min-height: 40px;
+    padding: 10px var(--content-padding-md);
+    font-size: var(--font-size-sm);
+  }
+  
+  [data-theme="minimal"] .input {
+    min-height: 40px;
+    padding: 10px var(--content-padding-md);
+    font-size: var(--font-size-sm);
+  }
+  
   [data-theme="minimal"] .form-actions {
     justify-content: flex-end;
+    gap: var(--content-padding-sm);
+  }
+  
+  [data-theme="minimal"] .form-actions .btn {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+  
+  /* 設定面板平板版 */
+  [data-theme="minimal"] .settings-panel {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--content-padding-lg);
+  }
+  
+  [data-theme="minimal"] .settings-section {
+    margin-bottom: var(--content-padding-xl);
+  }
+  
+  [data-theme="minimal"] .settings-section-title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--content-padding-md);
+  }
+  
+  [data-theme="minimal"] .settings-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--content-padding-lg);
+    margin-bottom: var(--content-padding-md);
+  }
+  
+  /* 狀態列平板版 */
+  [data-theme="minimal"] .status-bar {
+    padding: var(--content-padding-sm) var(--content-padding-lg);
+    font-size: var(--font-size-sm);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  /* 章節標記平板版調整 */
+  [data-theme="minimal"] .section-number {
+    font-size: 80px;
+    left: -80px;
+    opacity: 0.1;
+  }
+  
+  [data-theme="minimal"] .subsection-number {
+    font-size: 36px;
+    left: -45px;
+  }
+  
+  /* 內容區域可讀性優化 */
+  [data-theme="minimal"] .content-area {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 var(--content-padding-lg);
+  }
+  
+  /* 平板版導航優化 */
+  [data-theme="minimal"] .navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--content-padding-md) var(--content-padding-lg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  [data-theme="minimal"] .navigation-title {
+    font-size: var(--font-size-lg);
+    font-weight: 400;
+    color: var(--color-text-primary);
+  }
+  
+  [data-theme="minimal"] .navigation-actions {
+    display: flex;
+    gap: var(--content-padding-sm);
+  }
+  
+  /* 平板版滾動優化 */
+  [data-theme="minimal"] .scrollable-content {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  
+  [data-theme="minimal"] .scrollable-content::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  [data-theme="minimal"] .scrollable-content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  [data-theme="minimal"] .scrollable-content::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 0;
+  }
+  
+  [data-theme="minimal"] .scrollable-content::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-tertiary);
   }
 }
 
