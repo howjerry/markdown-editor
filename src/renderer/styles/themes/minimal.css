@@ -1,9 +1,9 @@
 ---
-status: In Progress
-next_task: 3.3 隱藏頂部導覽列
-documentation_status: In Progress
-documentation_next_task: 記錄側邊欄寬度變數系統
-testing_hook: In Progress
+status: Completed
+next_task: 4.1 實作側邊欄的極簡視覺樣式
+documentation_status: Completed
+documentation_next_task: 無
+testing_hook: Completed
 git_commit_hook: Pending
 ---
 
@@ -219,6 +219,19 @@ git_commit_hook: Pending
   /* 側邊欄互動狀態 */
   --sidebar-hover-delay: var(--animation-delay-xs);  /* hover 延遲 */
   --sidebar-content-delay: var(--animation-delay-sm); /* 內容顯示延遲 */
+  
+  /* ===========================
+     頂部導覽列隱藏配置
+     =========================== */
+  
+  /* 設定 header 高度為 0 以完全移除 */
+  --header-height: 0px;                              /* 隱藏頂部導覽列 */
+  --header-padding: 0px;                             /* 移除 header 內邊距 */
+  --header-border-width: 0px;                        /* 移除 header 邊框 */
+  
+  /* 確保內容區域正確填充空間 */
+  --main-top-offset: 0px;                            /* 主內容區頂部偏移 */
+  --content-area-adjustment: 0px;                    /* 內容區域調整 */
 }
 
 /* ===========================

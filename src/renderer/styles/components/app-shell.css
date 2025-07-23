@@ -1,7 +1,7 @@
 /**
  * ---
  * status: Completed
- * next_task: 3.3 隱藏頂部導覽列
+ * next_task: 4.1 實作側邊欄的極簡視覺樣式
  * documentation_status: Completed
  * documentation_next_task: 無
  * testing_hook: Completed
@@ -683,6 +683,14 @@ html, body {
 /* 極簡主題 - 隱藏頂部導覽列 */
 [data-theme="minimal"] .app-header {
   display: none; /* 完全隱藏標題列 */
+  height: var(--header-height); /* 設定高度為 0 */
+  min-height: var(--header-height);
+  padding: var(--header-padding);
+  border-width: var(--header-border-width);
+  margin: 0;
+  overflow: hidden;
+  visibility: hidden; /* 額外確保不可見 */
+  pointer-events: none; /* 移除互動能力 */
 }
 
 /* 極簡主題 - 重新定義網格模板（無 header） */
@@ -724,6 +732,11 @@ html, body {
   margin: 0 auto;
   width: 100%;
   padding: 0 var(--container-padding-lg, 48px);
+  
+  /* 確保內容區域正確填充 header 空間 */
+  top: var(--main-top-offset); /* 移除 header 造成的頂部偏移 */
+  height: 100%; /* 確保完整高度利用 */
+  min-height: 100vh; /* 在無 header 時使用全視窗高度 */
 }
 
 /* 極簡主題 - 側邊欄樣式 */
@@ -770,6 +783,55 @@ html, body {
   opacity: 1;
   transform: translateX(0);
   transition-delay: var(--sidebar-content-delay);
+}
+
+/* 極簡主題 - 替代功能按鈕區域 */
+[data-theme="minimal"] .sidebar-actions {
+  position: absolute;
+  top: var(--sidebar-padding);
+  right: var(--sidebar-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs, 4px);
+  opacity: 0;
+  transform: translateX(10px);
+  transition: var(--sidebar-content-transition);
+  z-index: 10;
+}
+
+[data-theme="minimal"] .app-sidebar:hover .sidebar-actions,
+[data-theme="minimal"] .app-shell.sidebar-expanded .sidebar-actions {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(var(--sidebar-content-delay) + 50ms); /* 稍後顯示 */
+}
+
+/* 極簡主題 - 浮動主題切換按鈕 */
+[data-theme="minimal"] .theme-toggle-minimal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: var(--transition-all);
+  font-size: 12px;
+  box-shadow: var(--shadow-xs);
+}
+
+[data-theme="minimal"] .theme-toggle-minimal:hover {
+  background-color: var(--color-hover);
+  border-color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="minimal"] .theme-toggle-minimal:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* 極簡主題 - 頁腳樣式 */
