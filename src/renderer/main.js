@@ -6,7 +6,7 @@ next_task: "7.2"
 documentation_status: "Completed"  
 documentation_next_task: "7.2"
 testing_hook: "Completed"
-git_commit_hook: "Pending"
+git_commit_hook: "Completed"
 ---
 */
 
@@ -21,9 +21,17 @@ git_commit_hook: "Pending"
 const { ipcRenderer } = require('electron');
 const path = require('path');
 
+// 匯入錯誤處理和日誌系統
+const { errorHandler, ErrorTypes } = require(path.join(__dirname, '../shared/error-handler'));
+const { logger } = require(path.join(__dirname, '../shared/logger'));
+
 // 匯入應用程式模組 
 const UIManager = require('./modules/ui/ui-manager');
 const SettingsManager = require('./modules/settings/settings-manager');
+const StorageManager = require('./modules/storage/storage-manager');
+const NoteManager = require('./modules/notes/note-manager');
+const MarkdownEditor = require('./modules/editor/markdown-editor');
+const { PerformanceMonitor } = require('./modules/performance/performance-monitor');
 
 /**
  * 主應用程式控制器
@@ -31,6 +39,11 @@ const SettingsManager = require('./modules/settings/settings-manager');
  */
 class RendererApp {
   constructor() {
+    // 初始化效能監控器
+    this.performanceMonitor = new PerformanceMonitor();
+    this.performanceMonitor.startMonitoring();
+    this.performanceMonitor.recordStartupPhase('constructor', 'RendererApp 建構函數執行');
+
     // 應用程式狀態
     this.state = {
       isInitialized: false,
@@ -53,7 +66,10 @@ class RendererApp {
     // IPC 通信處理器
     this.ipcHandlers = new Map();
     
-    console.log('RendererApp 已建立');
+    // 將效能監控器添加到模組註冊表
+    this.moduleRegistry.set('performanceMonitor', this.performanceMonitor);
+    
+    logger.info('RendererApp 已建立，效能監控已啟動');
   }
 
   /**
@@ -61,48 +77,85 @@ class RendererApp {
    */
   async initialize() {
     try {
-      console.log('正在初始化渲染程序應用程式...');
+      logger.info('=== 開始初始化渲染程序應用程式 ===');
+      this.performanceMonitor.recordStartupPhase('init-start', '開始初始化流程');
       
       // 顯示載入狀態
       this.showLoadingState();
+      logger.info('✓ 載入狀態已顯示');
+      this.performanceMonitor.recordStartupPhase('loading-state', '載入狀態顯示完成');
       
       // 1. 設定錯誤處理
+      logger.info('步驟 1: 設定錯誤處理...');
       await this.setupErrorHandling();
+      logger.info('✓ 錯誤處理設定完成');
+      this.performanceMonitor.recordStartupPhase('error-handling', '錯誤處理設定完成');
       
       // 2. 初始化 IPC 通信
+      logger.info('步驟 2: 初始化 IPC 通信...');
       await this.initializeIPC();
+      logger.info('✓ IPC 通信初始化完成');
+      this.performanceMonitor.recordStartupPhase('ipc-init', 'IPC 通信初始化完成');
       
       // 3. 載入應用程式設定
+      logger.info('步驟 3: 載入應用程式設定...');
       await this.loadApplicationSettings();
+      logger.info('✓ 應用程式設定載入完成');
+      this.performanceMonitor.recordStartupPhase('settings-load', '應用程式設定載入完成');
       
       // 4. 初始化核心模組
+      logger.info('步驟 4: 初始化核心模組...');
       await this.initializeCoreModules();
+      logger.info('✓ 核心模組初始化完成');
+      this.performanceMonitor.recordStartupPhase('core-modules-init', '核心模組初始化完成');
       
       // 5. 建立模組間連接
+      logger.info('步驟 5: 建立模組間連接...');
       await this.establishModuleConnections();
+      logger.info('✓ 模組間連接建立完成');
+      this.performanceMonitor.recordStartupPhase('module-connections', '模組間連接建立完成');
       
       // 6. 設定事件監聽器
+      logger.info('步驟 6: 設定事件監聽器...');
       await this.setupEventListeners();
+      logger.info('✓ 事件監聽器設定完成');
+      this.performanceMonitor.recordStartupPhase('event-listeners', '事件監聽器設定完成');
       
       // 7. 執行啟動後處理
+      logger.info('步驟 7: 執行啟動後處理...');
       await this.performPostInitialization();
+      logger.info('✓ 啟動後處理完成');
+      this.performanceMonitor.recordStartupPhase('post-init', '啟動後處理完成');
       
       // 標記初始化完成
+      logger.info('步驟 8: 標記初始化完成...');
       this.state.isInitialized = true;
       this.state.isLoading = false;
+      logger.info('✓ 狀態已更新: isInitialized =', this.state.isInitialized);
       
       // 隱藏載入狀態
       this.hideLoadingState();
+      logger.info('✓ 載入狀態已隱藏');
+      this.performanceMonitor.recordStartupPhase('ui-ready', 'UI 準備完成');
       
-      console.log('渲染程序應用程式初始化完成');
+      logger.info('=== 渲染程序應用程式初始化完成 ===');
       
       // 發射初始化完成事件
       this.emit('app-initialized', { timestamp: new Date().toISOString() });
+      logger.info('✓ 初始化完成事件已發射');
       
       // 通知主程序應用程式就緒
       await this.notifyMainProcessReady();
+      logger.info('✓ 主程序通知完成');
+      
+      // 完成啟動時間測量
+      const totalStartupTime = this.performanceMonitor.completeStartupMeasurement();
+      logger.info(`總啟動時間: ${totalStartupTime}ms`);
       
     } catch (error) {
+      logger.error('在 initialize() 中捕獲錯誤:', error);
+      logger.error('錯誤堆疊:', error.stack);
+      this.performanceMonitor.recordStartupPhase('init-error', `初始化失敗: ${error.message}`);
       await this.handleInitializationError(error);
     }
   }
@@ -111,7 +164,7 @@ class RendererApp {
    * 設定錯誤處理
    */
   async setupErrorHandling() {
-    console.log('設定錯誤處理機制...');
+    logger.info('設定錯誤處理機制...');
     
     // 只在瀏覽器環境中設定全域錯誤處理
     if (typeof window !== 'undefined') {
@@ -134,29 +187,29 @@ class RendererApp {
     
     // IPC 錯誤處理
     this.errorHandlers.set('ipc-error', (error, context) => {
-      console.error('IPC 通信錯誤:', error);
+      logger.error('IPC 通信錯誤:', error);
       this.reportErrorToMain('ipc-error', error, context);
     });
     
     // 模組錯誤處理
     this.errorHandlers.set('module-error', (error, context) => {
-      console.error('模組錯誤:', error);
+      logger.error('模組錯誤:', error);
       this.handleModuleError(error, context);
     });
     
-    console.log('錯誤處理機制設定完成');
+    logger.info('錯誤處理機制設定完成');
   }
 
   /**
    * 初始化 IPC 通信
    */
   async initializeIPC() {
-    console.log('初始化 IPC 通信...');
+    logger.info('初始化 IPC 通信...');
     
     try {
       // 測試 IPC 連接
       const appInfo = await ipcRenderer.invoke('app-get-info');
-      console.log('IPC 連接測試成功:', appInfo);
+      logger.info('IPC 連接測試成功:', appInfo);
       
       // 設定 IPC 事件監聽器
       this.setupIPCListeners();
@@ -165,10 +218,10 @@ class RendererApp {
       this.registerIPCHandlers();
       
       this.state.ipcReady = true;
-      console.log('IPC 通信初始化完成');
+      logger.info('IPC 通信初始化完成');
       
     } catch (error) {
-      console.error('IPC 初始化失敗:', error);
+      logger.error('IPC 初始化失敗:', error);
       throw new Error(`IPC 初始化失敗: ${error.message}`);
     }
   }
@@ -194,7 +247,7 @@ class RendererApp {
       this.handleMenuAction(action, data);
     });
     
-    console.log('IPC 事件監聽器設定完成');
+    logger.info('IPC 事件監聽器設定完成');
   }
 
   /**
@@ -216,14 +269,14 @@ class RendererApp {
       return this.handleSettingsOperation(operation, data);
     });
     
-    console.log('IPC 處理器註冊完成');
+    logger.info('IPC 處理器註冊完成');
   }
 
   /**
    * 載入應用程式設定
    */
   async loadApplicationSettings() {
-    console.log('載入應用程式設定...');
+    logger.info('載入應用程式設定...');
     
     try {
       // 從主程序獲取用戶資料路徑
@@ -248,10 +301,10 @@ class RendererApp {
       // 載入設定
       await this.state.modules.settingsManager.loadSettings();
       
-      console.log('應用程式設定載入完成');
+      logger.info('應用程式設定載入完成');
       
     } catch (error) {
-      console.error('載入應用程式設定失敗:', error);
+      logger.error('載入應用程式設定失敗:', error);
       // 使用預設設定繼續
     }
   }
@@ -260,22 +313,67 @@ class RendererApp {
    * 初始化核心模組
    */
   async initializeCoreModules() {
-    console.log('初始化核心模組...');
+    logger.info('初始化核心模組...');
     
     try {
-      // 初始化 UI 管理器
+      // 1. 初始化儲存管理器
+      const userDataPath = await ipcRenderer.invoke('app-get-user-data-path');
+      this.state.modules.storageManager = new StorageManager({
+        userDataPath: userDataPath?.path || '/default/path',
+        enableBackup: true,
+        backupInterval: 5 * 60 * 1000 // 5分鐘
+      });
+      
+      await this.state.modules.storageManager.initialize();
+      
+      // 2. 初始化筆記管理器
+      this.state.modules.noteManager = new NoteManager(this.state.modules.storageManager, {
+        autoSave: true,
+        autoSaveDelay: 2000
+      });
+      
+      await this.state.modules.noteManager.initialize();
+      
+      // 3. 初始化 Markdown 編輯器
+      if (typeof document !== 'undefined') {
+        // 建立編輯器容器
+        const editorContainer = document.createElement('div');
+        editorContainer.id = 'markdown-editor-container';
+        
+        this.state.modules.markdownEditor = new MarkdownEditor(editorContainer, {
+          theme: this.state.modules.settingsManager?.get('theme') || 'light',
+          viewMode: 'split',
+          enableLineNumbers: true,
+          enableWordWrap: true,
+          fontSize: this.state.modules.settingsManager?.get('fontSize') || 14
+        });
+        
+        await this.state.modules.markdownEditor.initialize();
+      } else {
+        // 在測試環境中建立一個空的編輯器實例
+        logger.info('在測試環境中跳過 MarkdownEditor DOM 初始化');
+        this.state.modules.markdownEditor = null;
+      }
+      
+      // 4. 初始化 UI 管理器
       this.state.modules.uiManager = new UIManager({
         container: (typeof document !== 'undefined' && document.body) || null,
-        settings: this.state.modules.settingsManager?.getSettings() || {}
+        settings: this.state.modules.settingsManager?.getAll() || {},
+        storageManager: this.state.modules.storageManager,
+        noteManager: this.state.modules.noteManager,
+        markdownEditor: this.state.modules.markdownEditor
       });
       
       await this.state.modules.uiManager.initialize();
       
       // 註冊模組到註冊表
       this.moduleRegistry.set('settingsManager', this.state.modules.settingsManager);
+      this.moduleRegistry.set('storageManager', this.state.modules.storageManager);
+      this.moduleRegistry.set('noteManager', this.state.modules.noteManager);
+      this.moduleRegistry.set('markdownEditor', this.state.modules.markdownEditor);
       this.moduleRegistry.set('uiManager', this.state.modules.uiManager);
       
-      console.log('核心模組初始化完成');
+      logger.info('核心模組初始化完成');
       
     } catch (error) {
       throw new Error(`核心模組初始化失敗: ${error.message}`);
@@ -286,33 +384,120 @@ class RendererApp {
    * 建立模組間連接
    */
   async establishModuleConnections() {
-    console.log('建立模組間連接...');
+    logger.info('建立模組間連接...');
     
     try {
-      const { settingsManager, uiManager } = this.state.modules;
+      const { settingsManager, storageManager, noteManager, markdownEditor, uiManager } = this.state.modules;
       
-      // 設定變更時更新 UI
+      // 1. 設定管理器事件
       if (settingsManager) {
         settingsManager.on('settings-changed', (settings) => {
+          // 更新所有模組的設定
           if (uiManager) {
             uiManager.updateSettings(settings);
+          }
+          if (markdownEditor) {
+            markdownEditor.updateSettings(settings);
           }
           this.applyGlobalSettings(settings);
         });
       }
       
-      // UI 事件轉發到應用程式層
+      // 2. 儲存管理器事件
+      if (storageManager) {
+        storageManager.on('storage-initialized', () => {
+          logger.info('儲存系統已初始化');
+          this.emit('storage-ready');
+        });
+        
+        storageManager.on('migration-completed', (data) => {
+          logger.info(`資料遷移完成，遷移了 ${data.notesCount} 個筆記`);
+          this.emit('migration-completed', data);
+        });
+        
+        storageManager.on('backup-created', (data) => {
+          logger.info(`備份已建立: ${data.timestamp}`);
+          this.emit('backup-created', data);
+        });
+      }
+      
+      // 3. 筆記管理器事件
+      if (noteManager) {
+        noteManager.on('note-created', (note) => {
+          logger.info(`筆記已建立: ${note.title}`);
+          if (uiManager) {
+            uiManager.addNote(note);
+          }
+          this.emit('note-created', note);
+        });
+        
+        noteManager.on('note-updated', (note) => {
+          logger.info(`筆記已更新: ${note.title}`);
+          if (uiManager) {
+            uiManager.updateNote(note);
+          }
+          this.emit('note-updated', note);
+        });
+        
+        noteManager.on('note-deleted', (note) => {
+          logger.info(`筆記已刪除: ${note.title || note.id}`);
+          if (uiManager) {
+            uiManager.removeNote(note.id || note);
+          }
+          this.emit('note-deleted', note);
+        });
+        
+        noteManager.on('current-note-changed', (note) => {
+          if (markdownEditor) {
+            markdownEditor.loadNote(note);
+          }
+          this.emit('current-note-changed', note);
+        });
+      }
+      
+      // 4. Markdown 編輯器事件
+      if (markdownEditor) {
+        markdownEditor.on('content-changed', (data) => {
+          if (noteManager && noteManager.getCurrentNote()) {
+            // 排程自動儲存
+            noteManager.scheduleAutoSave(noteManager.getCurrentNote().id, {
+              content: data.content,
+              metadata: {
+                wordCount: markdownEditor.calculateWordCount(data.content),
+                readingTime: markdownEditor.calculateReadingTime(data.content)
+              }
+            });
+          }
+          this.emit('editor-content-changed', data);
+        });
+        
+        markdownEditor.on('save-requested', (data) => {
+          if (noteManager) {
+            noteManager.saveNote(data.noteId, data.updates);
+          }
+        });
+        
+        markdownEditor.on('view-mode-changed', (mode) => {
+          this.emit('view-mode-changed', mode);
+        });
+      }
+      
+      // 5. UI 管理器事件
       if (uiManager) {
         uiManager.on('note-selected', (noteId) => {
           this.handleNoteSelection(noteId);
         });
         
-        uiManager.on('note-created', (noteData) => {
+        uiManager.on('note-create-requested', (noteData) => {
           this.handleNoteCreation(noteData);
         });
         
-        uiManager.on('note-updated', (noteId, updateData) => {
-          this.handleNoteUpdate(noteId, updateData);
+        uiManager.on('note-delete-requested', (noteId) => {
+          this.handleNoteDeletion(noteId);
+        });
+        
+        uiManager.on('search-requested', (query) => {
+          this.handleSearchRequest(query);
         });
         
         uiManager.on('export-requested', (exportData) => {
@@ -322,9 +507,16 @@ class RendererApp {
         uiManager.on('settings-requested', () => {
           this.showSettingsPanel();
         });
+        
+        uiManager.on('sidebar-toggled', (visible) => {
+          this.emit('sidebar-toggled', visible);
+        });
       }
       
-      console.log('模組間連接建立完成');
+      // 6. 應用程式層事件處理
+      this.setupApplicationEventHandlers();
+      
+      logger.info('模組間連接建立完成');
       
     } catch (error) {
       throw new Error(`建立模組間連接失敗: ${error.message}`);
@@ -335,7 +527,7 @@ class RendererApp {
    * 設定事件監聽器
    */
   async setupEventListeners() {
-    console.log('設定應用程式事件監聽器...');
+    logger.info('設定應用程式事件監聽器...');
     
     // 只在瀏覽器環境中設定事件監聽器
     if (typeof window !== 'undefined') {
@@ -361,19 +553,19 @@ class RendererApp {
       this.handleApplicationError(event.detail);
     });
     
-    console.log('應用程式事件監聽器設定完成');
+    logger.info('應用程式事件監聽器設定完成');
   }
 
   /**
    * 執行啟動後處理
    */
   async performPostInitialization() {
-    console.log('執行啟動後處理...');
+    logger.info('執行啟動後處理...');
     
     try {
       // 應用全域設定
       if (this.state.modules.settingsManager) {
-        const settings = this.state.modules.settingsManager.getSettings();
+        const settings = this.state.modules.settingsManager.getAll();
         this.applyGlobalSettings(settings);
       }
       
@@ -383,10 +575,10 @@ class RendererApp {
       // 檢查更新（如果啟用）
       await this.checkForUpdates();
       
-      console.log('啟動後處理完成');
+      logger.info('啟動後處理完成');
       
     } catch (error) {
-      console.error('啟動後處理失敗:', error);
+      logger.error('啟動後處理失敗:', error);
       // 不阻止應用程式啟動
     }
   }
@@ -395,8 +587,11 @@ class RendererApp {
    * 處理初始化錯誤
    */
   async handleInitializationError(error) {
-    console.error('應用程式初始化失敗:', error);
+    logger.error('應用程式初始化失敗:', error);
     
+    // 標記為初始化失敗，但不是成功
+    this.state.isInitialized = false;
+    this.state.isLoading = false;
     this.state.errorState = {
       type: 'initialization-error',
       message: error.message,
@@ -413,8 +608,15 @@ class RendererApp {
   /**
    * 處理全域錯誤
    */
-  handleGlobalError(type, error, context = {}) {
-    console.error(`全域錯誤 (${type}):`, error);
+  async handleGlobalError(type, error, context = {}) {
+    logger.error(`全域錯誤 (${type}):`, error);
+    
+    // 使用統一錯誤處理器
+    const errorType = this.mapErrorType(type);
+    await errorHandler.handleError(error, {
+      type: errorType,
+      context: { ...context, source: 'renderer', errorType: type }
+    });
     
     const errorData = {
       type,
@@ -429,6 +631,22 @@ class RendererApp {
     
     // 報告錯誤到主程序
     this.reportErrorToMain(type, error, context);
+  }
+  
+  /**
+   * 映射錯誤類型到 ErrorTypes
+   */
+  mapErrorType(type) {
+    const typeMap = {
+      'initialization-error': ErrorTypes.APPLICATION,
+      'module-error': ErrorTypes.APPLICATION,
+      'file-error': ErrorTypes.FILESYSTEM,
+      'network-error': ErrorTypes.NETWORK,
+      'validation-error': ErrorTypes.VALIDATION,
+      'permission-error': ErrorTypes.PERMISSION
+    };
+    
+    return typeMap[type] || ErrorTypes.APPLICATION;
   }
 
   /**
@@ -445,7 +663,7 @@ class RendererApp {
         renderer: true
       });
     } catch (ipcError) {
-      console.error('無法報告錯誤到主程序:', ipcError);
+      logger.error('無法報告錯誤到主程序:', ipcError);
     }
   }
 
@@ -453,7 +671,7 @@ class RendererApp {
    * 處理主題變更
    */
   handleThemeChange(theme) {
-    console.log('處理主題變更:', theme);
+    logger.info('處理主題變更:', theme);
     
     // 更新 DOM (只在瀏覽器環境中)
     if (typeof document !== 'undefined') {
@@ -473,7 +691,7 @@ class RendererApp {
    * 處理視窗焦點
    */
   handleWindowFocus() {
-    console.log('視窗獲得焦點');
+    logger.info('視窗獲得焦點');
     if (typeof document !== 'undefined') {
       document.body.classList.add('window-focused');
     }
@@ -484,7 +702,7 @@ class RendererApp {
    * 處理視窗失焦
    */
   handleWindowBlur() {
-    console.log('視窗失去焦點');
+    logger.info('視窗失去焦點');
     if (typeof document !== 'undefined') {
       document.body.classList.remove('window-focused');
     }
@@ -495,7 +713,7 @@ class RendererApp {
    * 處理選單動作
    */
   handleMenuAction(action, data) {
-    console.log('處理選單動作:', action, data);
+    logger.info('處理選單動作:', action, data);
     
     switch (action) {
       case 'new-note':
@@ -517,7 +735,7 @@ class RendererApp {
         this.togglePreview();
         break;
       default:
-        console.warn('未知的選單動作:', action);
+        logger.warn('未知的選單動作:', action);
     }
   }
 
@@ -545,7 +763,7 @@ class RendererApp {
       modifier && 'Ctrl',
       shiftKey && 'Shift',
       altKey && 'Alt',
-      key
+      key.toUpperCase()
     ].filter(Boolean).join('+');
     
     const action = shortcuts[shortcutKey];
@@ -559,7 +777,7 @@ class RendererApp {
    * 應用全域設定
    */
   applyGlobalSettings(settings) {
-    console.log('應用全域設定:', settings);
+    logger.info('應用全域設定:', settings);
     
     // 只在瀏覽器環境中應用設定
     if (typeof document === 'undefined') {
@@ -596,12 +814,12 @@ class RendererApp {
    * 恢復工作區狀態
    */
   async restoreWorkspaceState() {
-    console.log('恢復工作區狀態...');
+    logger.info('恢復工作區狀態...');
     
     try {
       // 從設定中獲取上次的狀態
       if (this.state.modules.settingsManager) {
-        const workspaceState = this.state.modules.settingsManager.getSetting('workspaceState');
+        const workspaceState = this.state.modules.settingsManager.get('workspaceState');
         
         if (workspaceState) {
           // 恢復視窗狀態
@@ -614,14 +832,14 @@ class RendererApp {
             this.state.modules.uiManager.restoreState(workspaceState.uiState);
           }
           
-          console.log('工作區狀態恢復完成');
+          logger.info('工作區狀態恢復完成');
         } else {
-          console.log('無先前工作區狀態可恢復');
+          logger.info('無先前工作區狀態可恢復');
         }
       }
       
     } catch (error) {
-      console.error('恢復工作區狀態失敗:', error);
+      logger.error('恢復工作區狀態失敗:', error);
     }
   }
 
@@ -629,7 +847,7 @@ class RendererApp {
    * 儲存工作區狀態
    */
   async saveWorkspaceState() {
-    console.log('儲存工作區狀態...');
+    logger.info('儲存工作區狀態...');
     
     try {
       const workspaceState = {
@@ -643,10 +861,10 @@ class RendererApp {
         await this.state.modules.settingsManager.saveSettings();
       }
       
-      console.log('工作區狀態儲存完成');
+      logger.info('工作區狀態儲存完成');
       
     } catch (error) {
-      console.error('儲存工作區狀態失敗:', error);
+      logger.error('儲存工作區狀態失敗:', error);
     }
   }
 
@@ -654,14 +872,14 @@ class RendererApp {
    * 檢查更新
    */
   async checkForUpdates() {
-    console.log('檢查應用程式更新...');
+    logger.info('檢查應用程式更新...');
     
     try {
       // 通知主程序檢查更新
       await ipcRenderer.invoke('check-for-updates');
       
     } catch (error) {
-      console.error('檢查更新失敗:', error);
+      logger.error('檢查更新失敗:', error);
     }
   }
 
@@ -676,10 +894,10 @@ class RendererApp {
         version: await this.getAppVersion()
       });
       
-      console.log('已通知主程序應用程式就緒');
+      logger.info('已通知主程序應用程式就緒');
       
     } catch (error) {
-      console.error('通知主程序失敗:', error);
+      logger.error('通知主程序失敗:', error);
     }
   }
 
@@ -819,9 +1037,15 @@ class RendererApp {
    * 銷毀應用程式
    */
   async destroy() {
-    console.log('正在銷毀渲染程序應用程式...');
+    logger.info('正在銷毀渲染程序應用程式...');
     
     try {
+      // 生成最終效能報告
+      if (this.performanceMonitor) {
+        const finalReport = this.performanceMonitor.generatePerformanceReport();
+        logger.info('最終效能報告:', finalReport);
+      }
+      
       // 儲存工作區狀態
       await this.saveWorkspaceState();
       
@@ -830,6 +1054,12 @@ class RendererApp {
         if (module.destroy) {
           await module.destroy();
         }
+      }
+      
+      // 銷毀效能監控器
+      if (this.performanceMonitor) {
+        this.performanceMonitor.destroy();
+        this.performanceMonitor = null;
       }
       
       // 清理事件監聽器
@@ -845,31 +1075,419 @@ class RendererApp {
         modules: {}
       };
       
-      console.log('渲染程序應用程式已銷毀');
+      logger.info('渲染程序應用程式已銷毀');
       
     } catch (error) {
-      console.error('銷毀應用程式時發生錯誤:', error);
+      logger.error('銷毀應用程式時發生錯誤:', error);
     }
   }
 
-  // 佔位符方法 - 將在後續任務中實作
-  createNewNote() { console.log('createNewNote - 待實作'); }
-  saveCurrentNote() { console.log('saveCurrentNote - 待實作'); }
-  openNote() { console.log('openNote - 待實作'); }
-  handleExportRequest(data) { console.log('handleExportRequest - 待實作', data); }
-  showSettingsPanel() { console.log('showSettingsPanel - 待實作'); }
-  toggleSidebar() { console.log('toggleSidebar - 待實作'); }
-  togglePreview() { console.log('togglePreview - 待實作'); }
-  toggleFullscreen() { console.log('toggleFullscreen - 待實作'); }
-  handleEscape() { console.log('handleEscape - 待實作'); }
-  handleNoteSelection(noteId) { console.log('handleNoteSelection - 待實作', noteId); }
-  handleNoteCreation(noteData) { console.log('handleNoteCreation - 待實作', noteData); }
-  handleNoteUpdate(noteId, updateData) { console.log('handleNoteUpdate - 待實作', noteId, updateData); }
-  handleNoteSaved(data) { console.log('handleNoteSaved - 待實作', data); }
-  handleApplicationError(error) { console.log('handleApplicationError - 待實作', error); }
-  handleModuleError(error, context) { console.log('handleModuleError - 待實作', error, context); }
-  handleNoteOperation(operation, data) { console.log('handleNoteOperation - 待實作', operation, data); }
-  handleSettingsOperation(operation, data) { console.log('handleSettingsOperation - 待實作', operation, data); }
+  /**
+   * 設定應用程式層事件處理器
+   */
+  setupApplicationEventHandlers() {
+    // 全域應用程式事件已在 setupEventHandlers() 中設置
+    logger.info('設置應用程式事件處理器完成');
+  }
+
+
+  // 實作應用程式功能方法
+  
+  /**
+   * 建立新筆記
+   */
+  async createNewNote(noteData = {}) {
+    try {
+      if (this.state.modules.noteManager) {
+        const note = await this.state.modules.noteManager.createNote(
+          noteData.title || '新筆記',
+          noteData.content || '',
+          noteData
+        );
+        
+        // 設定為當前筆記
+        this.state.modules.noteManager.setCurrentNote(note.id);
+        
+        logger.info(`建立新筆記: ${note.title}`);
+        return note;
+      }
+    } catch (error) {
+      logger.error('建立新筆記失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 儲存當前筆記
+   */
+  async saveCurrentNote() {
+    try {
+      if (this.state.modules.noteManager && this.state.modules.markdownEditor) {
+        const currentNote = this.state.modules.noteManager.getCurrentNote();
+        if (currentNote) {
+          const content = this.state.modules.markdownEditor.getContent();
+          const updates = {
+            content,
+            metadata: {
+              ...currentNote.metadata,
+              wordCount: this.state.modules.markdownEditor.calculateWordCount(content),
+              readingTime: this.state.modules.markdownEditor.calculateReadingTime(content)
+            }
+          };
+          
+          await this.state.modules.noteManager.saveNote(currentNote.id, updates);
+          logger.info(`筆記已儲存: ${currentNote.title}`);
+        }
+      }
+    } catch (error) {
+      logger.error('儲存筆記失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 開啟筆記
+   */
+  openNote(noteId) {
+    try {
+      if (this.state.modules.noteManager) {
+        this.state.modules.noteManager.setCurrentNote(noteId);
+        logger.info(`開啟筆記: ${noteId}`);
+      }
+    } catch (error) {
+      logger.error('開啟筆記失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理筆記選擇
+   */
+  async handleNoteSelection(noteId) {
+    try {
+      if (this.state.modules.noteManager) {
+        const note = await this.state.modules.noteManager.getNote(noteId);
+        this.state.modules.noteManager.setCurrentNote(noteId);
+        logger.info(`選擇筆記: ${note.title}`);
+      }
+    } catch (error) {
+      logger.error('選擇筆記失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理筆記建立
+   */
+  async handleNoteCreation(noteData) {
+    return await this.createNewNote(noteData);
+  }
+
+  /**
+   * 處理筆記刪除
+   */
+  async handleNoteDeletion(noteId) {
+    try {
+      if (this.state.modules.noteManager) {
+        const note = await this.state.modules.noteManager.getNote(noteId);
+        
+        // 確認刪除
+        if (typeof window !== 'undefined') {
+          const confirmed = confirm(`確定要刪除筆記「${note.title}」嗎？`);
+          if (!confirmed) return;
+        }
+        
+        await this.state.modules.noteManager.deleteNote(noteId);
+        logger.info(`筆記已刪除: ${note.title}`);
+      }
+    } catch (error) {
+      logger.error('刪除筆記失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理搜尋請求
+   */
+  async handleSearchRequest(query) {
+    try {
+      if (this.state.modules.noteManager) {
+        const results = await this.state.modules.noteManager.searchNotes(query);
+        this.emit('search-results', { query, results });
+        logger.info(`搜尋「${query}」找到 ${results.length} 個結果`);
+        return results;
+      }
+    } catch (error) {
+      logger.error('搜尋失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理匯出請求
+   */
+  async handleExportRequest(exportData) {
+    try {
+      const { noteId, format = 'markdown', filename } = exportData;
+      
+      if (this.state.modules.noteManager) {
+        const content = await this.state.modules.noteManager.exportNote(noteId, format);
+        
+        // 使用 IPC 呼叫主程序的檔案儲存對話框
+        const result = await ipcRenderer.invoke('show-save-dialog', {
+          defaultPath: filename || `note.${format}`,
+          filters: this.getExportFilters(format)
+        });
+        
+        if (!result.canceled && result.filePath) {
+          await ipcRenderer.invoke('write-file', result.filePath, content);
+          logger.info(`筆記已匯出: ${result.filePath}`);
+          this.emit('export-completed', { filePath: result.filePath, format });
+        }
+      }
+    } catch (error) {
+      logger.error('匯出失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 取得匯出檔案篩選器
+   */
+  getExportFilters(format) {
+    const filters = {
+      markdown: [{ name: 'Markdown 檔案', extensions: ['md'] }],
+      html: [{ name: 'HTML 檔案', extensions: ['html'] }],
+      json: [{ name: 'JSON 檔案', extensions: ['json'] }],
+      txt: [{ name: '文字檔案', extensions: ['txt'] }]
+    };
+    
+    return filters[format] || [{ name: '所有檔案', extensions: ['*'] }];
+  }
+
+  /**
+   * 顯示設定面板
+   */
+  showSettingsPanel() {
+    try {
+      if (this.state.modules.uiManager) {
+        this.state.modules.uiManager.showSettingsPanel();
+        logger.info('顯示設定面板');
+      }
+    } catch (error) {
+      logger.error('顯示設定面板失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 切換側邊欄
+   */
+  toggleSidebar() {
+    try {
+      if (this.state.modules.uiManager) {
+        this.state.modules.uiManager.toggleSidebar();
+        logger.info('切換側邊欄');
+      }
+    } catch (error) {
+      logger.error('切換側邊欄失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 切換預覽模式
+   */
+  togglePreview() {
+    try {
+      if (this.state.modules.markdownEditor) {
+        const currentMode = this.state.modules.markdownEditor.state.viewMode;
+        const newMode = currentMode === 'edit' ? 'split' : 
+                      currentMode === 'split' ? 'preview' : 'edit';
+        this.state.modules.markdownEditor.setViewMode(newMode);
+        logger.info(`切換預覽模式: ${newMode}`);
+      }
+    } catch (error) {
+      logger.error('切換預覽模式失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 切換全螢幕
+   */
+  toggleFullscreen() {
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else {
+          document.documentElement.requestFullscreen();
+        }
+        logger.info('切換全螢幕');
+      }
+    } catch (error) {
+      logger.error('切換全螢幕失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理 Escape 鍵
+   */
+  handleEscape() {
+    try {
+      // 關閉開啟的面板
+      if (this.state.modules.uiManager) {
+        this.state.modules.uiManager.closeAllPanels();
+      }
+      
+      // 關閉搜尋
+      if (this.state.modules.markdownEditor) {
+        this.state.modules.markdownEditor.closeSearch();
+      }
+      
+      logger.info('處理 Escape 鍵');
+    } catch (error) {
+      logger.error('處理 Escape 鍵失敗:', error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理應用程式錯誤
+   */
+  handleApplicationError(error) {
+    logger.error('應用程式錯誤:', error);
+    
+    // 發射錯誤事件
+    this.emit('application-error', error);
+    
+    // 報告錯誤到主程序
+    this.reportErrorToMain('application-error', error);
+    
+    // 可以在這裡添加使用者友善的錯誤提示
+    if (typeof window !== 'undefined' && this.state.modules.uiManager) {
+      this.state.modules.uiManager.showErrorMessage('操作失敗', error.message);
+    }
+  }
+
+  /**
+   * 處理模組錯誤
+   */
+  handleModuleError(error, context) {
+    logger.error('模組錯誤:', error, '上下文:', context);
+    
+    this.emit('module-error', { error, context });
+    this.reportErrorToMain('module-error', error, context);
+  }
+
+  /**
+   * 處理筆記操作
+   */
+  async handleNoteOperation(operation, data) {
+    try {
+      switch (operation) {
+        case 'create':
+          return await this.createNewNote(data);
+        case 'update':
+          return await this.state.modules.noteManager?.updateNote(data.id, data.updates);
+        case 'delete':
+          return await this.handleNoteDeletion(data.id);
+        case 'get':
+          return await this.state.modules.noteManager?.getNote(data.id);
+        case 'search':
+          return await this.handleSearchRequest(data.query);
+        case 'export':
+          return await this.handleExportRequest(data);
+        default:
+          throw new Error(`未知的筆記操作: ${operation}`);
+      }
+    } catch (error) {
+      logger.error(`筆記操作失敗 ${operation}:`, error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 處理設定操作
+   */
+  async handleSettingsOperation(operation, data) {
+    try {
+      switch (operation) {
+        case 'get':
+          return this.state.modules.settingsManager?.getAll();
+        case 'update':
+          return this.state.modules.settingsManager?.updateSettings(data);
+        case 'reset':
+          return this.state.modules.settingsManager?.resetToDefaults();
+        default:
+          throw new Error(`未知的設定操作: ${operation}`);
+      }
+    } catch (error) {
+      logger.error(`設定操作失敗 ${operation}:`, error);
+      this.handleApplicationError(error);
+    }
+  }
+
+  /**
+   * 獲取效能報告
+   */
+  getPerformanceReport() {
+    if (!this.performanceMonitor) {
+      return { error: '效能監控器未初始化' };
+    }
+    
+    return this.performanceMonitor.generatePerformanceReport();
+  }
+
+  /**
+   * 執行大檔案效能測試
+   */
+  async runLargeFilePerformanceTest(fileSize) {
+    if (!this.performanceMonitor) {
+      throw new Error('效能監控器未初始化');
+    }
+    
+    logger.info(`開始執行大檔案效能測試 (${fileSize / 1024 / 1024}MB)`);
+    return await this.performanceMonitor.testLargeFilePerformance(fileSize);
+  }
+
+  /**
+   * 執行 UI 響應性測試
+   */
+  async runUIResponsivenessTest() {
+    if (!this.performanceMonitor) {
+      throw new Error('效能監控器未初始化');
+    }
+    
+    logger.info('開始執行 UI 響應性測試');
+    return await this.performanceMonitor.testUIResponsiveness();
+  }
+
+  /**
+   * 獲取記憶體使用資訊
+   */
+  getMemoryInfo() {
+    if (!this.performanceMonitor) {
+      return { error: '效能監控器未初始化' };
+    }
+    
+    return this.performanceMonitor.getMemoryInfo();
+  }
+
+  /**
+   * 強制執行垃圾回收
+   */
+  forceGarbageCollection() {
+    if (!this.performanceMonitor) {
+      logger.warn('效能監控器未初始化，無法執行垃圾回收');
+      return false;
+    }
+    
+    this.performanceMonitor.forceGarbageCollection();
+    return true;
+  }
 }
 
 // 全域應用程式實例
@@ -880,7 +1498,7 @@ let rendererApp = null;
  */
 async function initializeRendererApp() {
   if (rendererApp) {
-    console.warn('渲染程序應用程式已經初始化');
+    logger.warn('渲染程序應用程式已經初始化');
     return rendererApp;
   }
   
@@ -889,7 +1507,7 @@ async function initializeRendererApp() {
     await rendererApp.initialize();
     return rendererApp;
   } catch (error) {
-    console.error('初始化渲染程序應用程式失敗:', error);
+    logger.error('初始化渲染程序應用程式失敗:', error);
     throw error;
   }
 }
@@ -905,7 +1523,7 @@ function getRendererApp() {
  * 應用程式入口點
  */
 async function main() {
-  console.log('啟動 Markdown 編輯器渲染程序...');
+  logger.info('啟動 Markdown 編輯器渲染程序...');
   
   try {
     // 檢查是否在瀏覽器環境中
@@ -921,10 +1539,10 @@ async function main() {
     // 初始化應用程式
     await initializeRendererApp();
     
-    console.log('Markdown 編輯器渲染程序啟動完成');
+    logger.info('Markdown 編輯器渲染程序啟動完成');
     
   } catch (error) {
-    console.error('啟動渲染程序失敗:', error);
+    logger.error('啟動渲染程序失敗:', error);
     
     // 顯示錯誤介面 (只在瀏覽器環境中)
     if (typeof document !== 'undefined') {
@@ -947,5 +1565,7 @@ module.exports = {
   main
 };
 
-// 立即執行主函式
-main().catch(console.error);
+// 只在非測試環境中立即執行主函式
+if (process.env.NODE_ENV !== 'test') {
+  main().catch(logger.error);
+}

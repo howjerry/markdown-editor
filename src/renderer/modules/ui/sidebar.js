@@ -1537,8 +1537,4 @@ class Sidebar {
 }
 
 // 匯出類別
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = Sidebar;
-} else if (typeof window !== 'undefined') {
-  window.Sidebar = Sidebar;
-}
+export default Sidebar;

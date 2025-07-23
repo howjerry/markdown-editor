@@ -6,14 +6,30 @@
 // 擴展 Jest 匹配器
 require('jest-extended');
 
+// 確保 global 對象可以存取瀏覽器 API
+global.window = window;
+global.document = document;
+
 // 全域測試設定
-global.console = {
-  ...console,
-  // 在測試中隱藏某些日誌輸出
-  warn: jest.fn(),
-  error: jest.fn(),
-  log: jest.fn()
+// 保存原始的 console 方法
+const originalConsole = {
+  warn: console.warn,
+  error: console.error,
+  log: console.log,
+  info: console.info,
+  debug: console.debug
 };
+
+// 只在非 logger 測試中覆蓋 console
+if (!process.env.JEST_WORKER_ID || !process.env.JEST_WORKER_ID.includes('logger')) {
+  global.console = {
+    ...console,
+    // 在測試中隱藏某些日誌輸出
+    warn: jest.fn(),
+    error: jest.fn(),
+    log: jest.fn()
+  };
+}
 
 // 模擬瀏覽器 API
 Object.defineProperty(window, 'localStorage', {
@@ -40,6 +56,12 @@ Object.defineProperty(window, 'sessionStorage', {
 global.requestAnimationFrame = (cb) => setTimeout(cb, 0);
 global.cancelAnimationFrame = (id) => clearTimeout(id);
 
+// 模擬 setImmediate (Node.js API 在某些測試環境中可能不存在)
+if (typeof setImmediate === 'undefined') {
+  global.setImmediate = (fn) => setTimeout(fn, 0);
+  global.clearImmediate = (id) => clearTimeout(id);
+}
+
 // 模擬 ResizeObserver
 global.ResizeObserver = class ResizeObserver {
   constructor(cb) {
@@ -59,6 +81,33 @@ global.IntersectionObserver = class IntersectionObserver {
   observe() {}
   unobserve() {}
 };
+
+// 模擬 window.matchMedia
+const matchMediaMock = jest.fn().mockImplementation(query => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: jest.fn(), // deprecated
+  removeListener: jest.fn(), // deprecated
+  addEventListener: jest.fn(),
+  removeEventListener: jest.fn(),
+  dispatchEvent: jest.fn()
+}));
+
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: matchMediaMock
+});
+
+// 模擬 document.dispatchEvent
+const dispatchEventMock = jest.fn();
+Object.defineProperty(document, 'dispatchEvent', {
+  writable: true,
+  value: dispatchEventMock
+});
+
+// 由於 global.window 和 global.document 已經在前面設定為 window 和 document 的引用
+// 所以 mocks 會自動同步
 
 // 測試工具函式
 global.testUtils = {

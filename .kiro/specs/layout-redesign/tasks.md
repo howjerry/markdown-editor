@@ -15,7 +15,7 @@
   - 撰寫單元測試驗證主題切換功能
   - (Covers Req: 2.1, 2.2)
 
-- [ ] 1.3 更新設定面板以顯示極簡主題選項
+- [x] 1.3 更新設定面板以顯示極簡主題選項
   - 在 `src/renderer/modules/ui/settings-panel.js` 中新增極簡主題選項
   - 確保選項正確顯示並可被選擇
   - 測試主題選項的持久化（LocalStorage）
@@ -36,7 +36,7 @@
   - 確保間距系統與 8px 基礎單位一致
   - (Covers Req: 2.2, 2.3, 4.3)
 
-- [ ] 2.3 實作極簡主題的動畫系統變數
+- [x] 2.3 實作極簡主題的動畫系統變數
   - 定義過渡時間變數（transition-base, transition-slow）
   - 定義動畫關鍵影格（fade-in, slide-up）
   - 定義緩動函數（cubic-bezier）
@@ -45,14 +45,14 @@
 
 ## 3. AppShell 版面重新設計
 
-- [ ] 3.1 實作 AppShell 的極簡版面結構
+- [x] 3.1 實作 AppShell 的極簡版面結構
   - 更新 `app-shell.css` 新增極簡主題樣式
   - 實作 Grid 佈局（sidebar-collapsed 和 main 區域）
   - 設定最大內容寬度（1200px）和置中對齊
   - 撰寫響應式測試驗證不同螢幕尺寸
   - (Covers Req: 2.3, 2.10, 3.1)
 
-- [ ] 3.2 實作側邊欄 hover 展開效果
+- [x] 3.2 實作側邊欄 hover 展開效果
   - 定義側邊欄收合和展開寬度變數
   - 實作 hover 時的 grid-template-columns 過渡
   - 確保過渡動畫流暢（300ms）

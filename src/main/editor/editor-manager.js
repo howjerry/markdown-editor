@@ -16,23 +16,24 @@ git_commit_hook: "Completed"
  * 提供 Markdown 語法高亮、即時預覽、自動儲存等功能
  */
 
+const path = require('path');
 const { EventEmitter } = require('events');
 
 // 導入共享模組
 const { 
   isValidNote,
   createDefaultNote
-} = require('../../shared/types');
+} = require(path.join(__dirname, '../../shared/types'));
 const { 
   EDITOR_CONFIG,
   EVENTS,
   ERROR_CODES
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils,
   PerformanceUtils,
   DateUtils
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class EditorManager extends EventEmitter {
   constructor(storageManager) {

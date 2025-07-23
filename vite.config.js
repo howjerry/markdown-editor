@@ -10,9 +10,7 @@ export default defineConfig({
     outDir: '../../dist/renderer',
     emptyOutDir: true,
     rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'src/renderer/index.html')
-      }
+      input: resolve(process.cwd(), 'src/renderer/index.html')
     }
   },
 

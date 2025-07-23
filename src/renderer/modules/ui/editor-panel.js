@@ -1387,8 +1387,4 @@ class EditorPanel {
 }
 
 // 匯出類別
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = EditorPanel;
-} else if (typeof window !== 'undefined') {
-  window.EditorPanel = EditorPanel;
-}
+export default EditorPanel;

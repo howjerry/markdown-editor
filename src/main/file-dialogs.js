@@ -20,7 +20,9 @@ const { dialog, shell } = require('electron');
 const fs = require('fs').promises;
 const path = require('path');
 const { marked } = require('marked');
-const { APP_INFO } = require('../shared/constants');
+const { APP_INFO } = require(path.join(__dirname, '../shared/constants'));
+const { errorHandler, ErrorTypes } = require(path.join(__dirname, '../shared/error-handler'));
+const { logger } = require(path.join(__dirname, '../shared/logger'));
 
 class FileDialogManager {
   constructor(mainWindow) {
@@ -60,7 +62,7 @@ class FileDialogManager {
       customTemplate: null
     };
     
-    console.log('FileDialogManager 已初始化');
+    logger.info('FileDialogManager 已初始化');
   }
 
   /**
@@ -84,10 +86,10 @@ class FileDialogManager {
       const dialogOptions = { ...defaultOptions, ...options };
       const result = await dialog.showOpenDialog(this.mainWindow, dialogOptions);
       
-      console.log('開啟檔案對話框結果:', result);
+      logger.info('開啟檔案對話框結果:', result);
       return result;
     } catch (error) {
-      console.error('顯示開啟檔案對話框失敗:', error);
+      logger.error('顯示開啟檔案對話框失敗:', error);
       throw error;
     }
   }
@@ -122,10 +124,10 @@ class FileDialogManager {
       const dialogOptions = { ...defaultOptions, ...options };
       const result = await dialog.showOpenDialog(this.mainWindow, dialogOptions);
       
-      console.log('開啟資料夾對話框結果:', result);
+      logger.info('開啟資料夾對話框結果:', result);
       return result;
     } catch (error) {
-      console.error('顯示開啟資料夾對話框失敗:', error);
+      logger.error('顯示開啟資料夾對話框失敗:', error);
       throw error;
     }
   }
@@ -150,10 +152,10 @@ class FileDialogManager {
       const dialogOptions = { ...defaultOptions, ...options };
       const result = await dialog.showSaveDialog(this.mainWindow, dialogOptions);
       
-      console.log('儲存檔案對話框結果:', result);
+      logger.info('儲存檔案對話框結果:', result);
       return result;
     } catch (error) {
-      console.error('顯示儲存檔案對話框失敗:', error);
+      logger.error('顯示儲存檔案對話框失敗:', error);
       throw error;
     }
   }
@@ -199,10 +201,10 @@ class FileDialogManager {
       // 寫入檔案
       await fs.writeFile(saveResult.filePath, content, 'utf8');
       
-      console.log(`筆記已匯出為 ${format}:`, saveResult.filePath);
+      logger.info(`筆記已匯出為 ${format}:`, saveResult.filePath);
       return saveResult.filePath;
     } catch (error) {
-      console.error('匯出筆記失敗:', error);
+      logger.error('匯出筆記失敗:', error);
       throw error;
     }
   }
@@ -247,17 +249,17 @@ class FileDialogManager {
           await fs.writeFile(filePath, content, 'utf8');
           exportedFiles.push(filePath);
           
-          console.log(`筆記已匯出: ${fileName}`);
+          logger.info(`筆記已匯出: ${fileName}`);
         } catch (error) {
-          console.error(`匯出筆記失敗 (${note.title || 'Untitled'}):`, error);
+          logger.error(`匯出筆記失敗 (${note.title || 'Untitled'}):`, error);
           // 繼續處理其他筆記
         }
       }
       
-      console.log(`批量匯出完成，已匯出 ${exportedFiles.length}/${notes.length} 個筆記`);
+      logger.info(`批量匯出完成，已匯出 ${exportedFiles.length}/${notes.length} 個筆記`);
       return exportedFiles;
     } catch (error) {
-      console.error('批量匯出筆記失敗:', error);
+      logger.error('批量匯出筆記失敗:', error);
       throw error;
     }
   }
@@ -299,10 +301,10 @@ class FileDialogManager {
       // 寫入檔案
       await fs.writeFile(saveResult.filePath, combinedContent, 'utf8');
       
-      console.log(`所有筆記已匯出為單一檔案:`, saveResult.filePath);
+      logger.info(`所有筆記已匯出為單一檔案:`, saveResult.filePath);
       return saveResult.filePath;
     } catch (error) {
-      console.error('匯出所有筆記為單一檔案失敗:', error);
+      logger.error('匯出所有筆記為單一檔案失敗:', error);
       throw error;
     }
   }
@@ -624,10 +626,10 @@ class FileDialogManager {
         }
       };
       
-      console.log('檔案匯入成功:', filePath);
+      logger.info('檔案匯入成功:', filePath);
       return note;
     } catch (error) {
-      console.error('匯入檔案失敗:', error);
+      logger.error('匯入檔案失敗:', error);
       throw error;
     }
   }
@@ -639,9 +641,9 @@ class FileDialogManager {
   showInFileManager(filePath) {
     try {
       shell.showItemInFolder(filePath);
-      console.log('在檔案管理器中顯示:', filePath);
+      logger.info('在檔案管理器中顯示:', filePath);
     } catch (error) {
-      console.error('在檔案管理器中顯示檔案失敗:', error);
+      logger.error('在檔案管理器中顯示檔案失敗:', error);
       throw error;
     }
   }
@@ -652,7 +654,7 @@ class FileDialogManager {
    */
   setMainWindow(mainWindow) {
     this.mainWindow = mainWindow;
-    console.log('檔案對話框管理器主視窗引用已設定');
+    logger.info('檔案對話框管理器主視窗引用已設定');
   }
 
   /**
@@ -677,7 +679,7 @@ class FileDialogManager {
    */
   setDefaultExportOptions(options) {
     this.defaultExportOptions = { ...this.defaultExportOptions, ...options };
-    console.log('預設匯出選項已更新:', this.defaultExportOptions);
+    logger.info('預設匯出選項已更新:', this.defaultExportOptions);
   }
 }
 

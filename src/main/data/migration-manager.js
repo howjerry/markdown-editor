@@ -26,18 +26,18 @@ const {
   isValidAppSettings, 
   createDefaultNote, 
   createDefaultAppSettings 
-} = require('../../shared/types');
+} = require(path.join(__dirname, '../../shared/types'));
 const { 
   ERROR_CODES, 
   VERSION_CONFIG, 
   MIGRATION_CONFIG 
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   PathUtils, 
   StringUtils, 
   DateUtils, 
   ValidationUtils 
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class MigrationManager {
   constructor(storageManager) {

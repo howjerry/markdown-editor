@@ -16,6 +16,7 @@ git_commit_hook: "Pending"
  * 整合 MarkdownProcessor 提供實時 HTML 渲染功能
  */
 
+const path = require('path');
 const EventEmitter = require('events');
 const MarkdownProcessor = require('./markdown-processor');
 
@@ -25,11 +26,11 @@ const {
   MARKDOWN_CONFIG,
   PERFORMANCE_CONFIG,
   EVENTS
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils,
   PerformanceUtils 
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class PreviewRenderer extends EventEmitter {
   constructor(options = {}) {

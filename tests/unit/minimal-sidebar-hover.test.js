@@ -5,7 +5,7 @@
  * documentation_status: Completed
  * documentation_next_task: 無
  * testing_hook: Completed
- * git_commit_hook: Pending
+ * git_commit_hook: Completed
  * ---
  * 
  * 極簡主題側邊欄 hover 展開效果測試

@@ -1223,4 +1223,4 @@ class NoteList {
 }
 
 // 匯出 NoteList 類別
-module.exports = NoteList;
+export default NoteList;

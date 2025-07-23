@@ -27,19 +27,19 @@ const {
   createDefaultNote, 
   createDefaultAppSettings,
   generateId 
-} = require('../../shared/types');
+} = require(path.join(__dirname, '../../shared/types'));
 const { 
   PATHS, 
   FILE_CONFIG, 
   ERROR_CODES, 
   BACKUP_CONFIG 
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   PathUtils, 
   StringUtils, 
   DateUtils, 
   ValidationUtils 
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class StorageManager {
   constructor() {

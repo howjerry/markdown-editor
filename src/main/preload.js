@@ -15,6 +15,7 @@ git_commit_hook: "Pending"
  * 在渲染程序載入前執行，提供安全的 API 橋接
  */
 
+const path = require('path');
 const { contextBridge, ipcRenderer } = require('electron');
 
 // 暴露安全的 API 給渲染程序

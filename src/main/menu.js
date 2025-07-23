@@ -18,7 +18,9 @@ git_commit_hook: "Completed"
 
 const { Menu, dialog, shell, app, ipcMain } = require('electron');
 const path = require('path');
-const { APP_INFO } = require('../shared/constants');
+const { APP_INFO } = require(path.join(__dirname, '../shared/constants'));
+const { errorHandler, ErrorTypes } = require(path.join(__dirname, '../shared/error-handler'));
+const { logger } = require(path.join(__dirname, '../shared/logger'));
 
 class MenuManager {
   constructor(mainWindow) {
@@ -32,7 +34,7 @@ class MenuManager {
     this.hasSelection = false;
     this.currentNoteId = null;
     
-    console.log('MenuManager 已初始化');
+    logger.info('MenuManager 已初始化');
   }
 
   /**
@@ -49,10 +51,10 @@ class MenuManager {
       // 設定 IPC 監聽器
       this.setupIpcListeners();
       
-      console.log('應用程式選單建立成功');
+      logger.info('應用程式選單建立成功');
       return true;
     } catch (error) {
-      console.error('建立應用程式選單失敗:', error);
+      logger.error('建立應用程式選單失敗:', error);
       return false;
     }
   }
@@ -662,7 +664,7 @@ class MenuManager {
       this.updateRecentNotes(recentNotes);
     });
 
-    console.log('選單 IPC 監聽器已設定');
+    logger.info('選單 IPC 監聽器已設定');
   }
 
   /**
@@ -709,9 +711,9 @@ class MenuManager {
       this.menu = Menu.buildFromTemplate(template);
       Menu.setApplicationMenu(this.menu);
       
-      console.log('選單已重建');
+      logger.info('選單已重建');
     } catch (error) {
-      console.error('重建選單失敗:', error);
+      logger.error('重建選單失敗:', error);
     }
   }
 
@@ -724,7 +726,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-create-note');
     }
-    console.log('從選單建立新筆記');
+    logger.info('從選單建立新筆記');
   }
 
   /**
@@ -734,7 +736,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-open-note');
     }
-    console.log('從選單開啟筆記');
+    logger.info('從選單開啟筆記');
   }
 
   /**
@@ -744,7 +746,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-save-note');
     }
-    console.log('從選單儲存筆記');
+    logger.info('從選單儲存筆記');
   }
 
   /**
@@ -754,7 +756,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-save-note-as');
     }
-    console.log('從選單另存新檔');
+    logger.info('從選單另存新檔');
   }
 
   // ==================== 編輯操作方法 ====================
@@ -766,7 +768,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-undo');
     }
-    console.log('從選單執行復原');
+    logger.info('從選單執行復原');
   }
 
   /**
@@ -776,7 +778,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-redo');
     }
-    console.log('從選單執行重做');
+    logger.info('從選單執行重做');
   }
 
   /**
@@ -786,7 +788,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-show-search');
     }
-    console.log('從選單顯示搜尋');
+    logger.info('從選單顯示搜尋');
   }
 
   /**
@@ -796,7 +798,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-show-replace');
     }
-    console.log('從選單顯示取代');
+    logger.info('從選單顯示取代');
   }
 
   /**
@@ -806,7 +808,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-find-next');
     }
-    console.log('從選單尋找下一個');
+    logger.info('從選單尋找下一個');
   }
 
   /**
@@ -816,7 +818,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-find-previous');
     }
-    console.log('從選單尋找上一個');
+    logger.info('從選單尋找上一個');
   }
 
   // ==================== 檢視操作方法 ====================
@@ -829,7 +831,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-set-view-mode', mode);
     }
-    console.log(`從選單設定檢視模式: ${mode}`);
+    logger.info(`從選單設定檢視模式: ${mode}`);
   }
 
   /**
@@ -840,7 +842,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-toggle-toolbar', visible);
     }
-    console.log(`從選單切換工具列: ${visible}`);
+    logger.info(`從選單切換工具列: ${visible}`);
   }
 
   /**
@@ -851,7 +853,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-toggle-sidebar', visible);
     }
-    console.log(`從選單切換側邊欄: ${visible}`);
+    logger.info(`從選單切換側邊欄: ${visible}`);
   }
 
   /**
@@ -862,7 +864,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-toggle-status-bar', visible);
     }
-    console.log(`從選單切換狀態列: ${visible}`);
+    logger.info(`從選單切換狀態列: ${visible}`);
   }
 
   /**
@@ -873,7 +875,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-set-theme', theme);
     }
-    console.log(`從選單設定主題: ${theme}`);
+    logger.info(`從選單設定主題: ${theme}`);
   }
 
   /**
@@ -883,7 +885,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-zoom-in');
     }
-    console.log('從選單放大');
+    logger.info('從選單放大');
   }
 
   /**
@@ -893,7 +895,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-zoom-out');
     }
-    console.log('從選單縮小');
+    logger.info('從選單縮小');
   }
 
   /**
@@ -903,7 +905,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-reset-zoom');
     }
-    console.log('從選單重設縮放');
+    logger.info('從選單重設縮放');
   }
 
   /**
@@ -913,7 +915,7 @@ class MenuManager {
     if (this.mainWindow) {
       this.mainWindow.reload();
     }
-    console.log('從選單重新整理');
+    logger.info('從選單重新整理');
   }
 
   /**
@@ -923,7 +925,7 @@ class MenuManager {
     if (this.mainWindow) {
       this.mainWindow.webContents.toggleDevTools();
     }
-    console.log('從選單切換開發者工具');
+    logger.info('從選單切換開發者工具');
   }
 
   // ==================== 格式操作方法 ====================
@@ -936,7 +938,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-heading', level);
     }
-    console.log(`從選單插入標題 ${level}`);
+    logger.info(`從選單插入標題 ${level}`);
   }
 
   /**
@@ -948,7 +950,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-format', { before, after });
     }
-    console.log(`從選單插入格式: ${before}...${after}`);
+    logger.info(`從選單插入格式: ${before}...${after}`);
   }
 
   /**
@@ -958,7 +960,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-link');
     }
-    console.log('從選單插入連結');
+    logger.info('從選單插入連結');
   }
 
   /**
@@ -968,7 +970,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-image');
     }
-    console.log('從選單插入圖片');
+    logger.info('從選單插入圖片');
   }
 
   /**
@@ -979,7 +981,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-list', type);
     }
-    console.log(`從選單插入${type === 'ordered' ? '有序' : '無序'}清單`);
+    logger.info(`從選單插入${type === 'ordered' ? '有序' : '無序'}清單`);
   }
 
   /**
@@ -989,7 +991,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-code-block');
     }
-    console.log('從選單插入程式碼區塊');
+    logger.info('從選單插入程式碼區塊');
   }
 
   /**
@@ -999,7 +1001,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-insert-table');
     }
-    console.log('從選單插入表格');
+    logger.info('從選單插入表格');
   }
 
   // ==================== 應用程式操作方法 ====================
@@ -1011,7 +1013,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-open-preferences');
     }
-    console.log('從選單開啟偏好設定');
+    logger.info('從選單開啟偏好設定');
   }
 
   /**
@@ -1027,7 +1029,7 @@ class MenuManager {
     };
     
     dialog.showMessageBox(this.mainWindow, aboutInfo);
-    console.log('顯示關於對話框');
+    logger.info('顯示關於對話框');
   }
 
   /**
@@ -1046,7 +1048,7 @@ class MenuManager {
     
     if (response === 0) {
       app.quit();
-      console.log('應用程式即將結束');
+      logger.info('應用程式即將結束');
     }
   }
 
@@ -1069,7 +1071,7 @@ class MenuManager {
       if (this.mainWindow && this.mainWindow.webContents) {
         this.mainWindow.webContents.send('menu-import-markdown', filePath);
       }
-      console.log('從選單匯入 Markdown 檔案:', filePath);
+      logger.info('從選單匯入 Markdown 檔案:', filePath);
     }
   }
 
@@ -1090,7 +1092,7 @@ class MenuManager {
       if (this.mainWindow && this.mainWindow.webContents) {
         this.mainWindow.webContents.send('menu-import-text', filePath);
       }
-      console.log('從選單匯入文字檔案:', filePath);
+      logger.info('從選單匯入文字檔案:', filePath);
     }
   }
 
@@ -1101,7 +1103,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-export-markdown');
     }
-    console.log('從選單匯出為 Markdown');
+    logger.info('從選單匯出為 Markdown');
   }
 
   /**
@@ -1111,7 +1113,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-export-html');
     }
-    console.log('從選單匯出為 HTML');
+    logger.info('從選單匯出為 HTML');
   }
 
   /**
@@ -1121,7 +1123,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-export-pdf');
     }
-    console.log('從選單匯出為 PDF');
+    logger.info('從選單匯出為 PDF');
   }
 
   /**
@@ -1131,7 +1133,7 @@ class MenuManager {
     if (this.mainWindow) {
       this.mainWindow.webContents.print();
     }
-    console.log('從選單列印筆記');
+    logger.info('從選單列印筆記');
   }
 
   // ==================== 工具方法 ====================
@@ -1143,7 +1145,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-show-word-count');
     }
-    console.log('從選單顯示字數統計');
+    logger.info('從選單顯示字數統計');
   }
 
   /**
@@ -1153,7 +1155,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-show-document-stats');
     }
-    console.log('從選單顯示文件統計');
+    logger.info('從選單顯示文件統計');
   }
 
   /**
@@ -1164,7 +1166,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-toggle-spell-check', enabled);
     }
-    console.log(`從選單切換拼字檢查: ${enabled}`);
+    logger.info(`從選單切換拼字檢查: ${enabled}`);
   }
 
   // ==================== 說明方法 ====================
@@ -1174,7 +1176,7 @@ class MenuManager {
    */
   openMarkdownGuide() {
     shell.openExternal('https://www.markdownguide.org/basic-syntax/');
-    console.log('從選單開啟 Markdown 語法指南');
+    logger.info('從選單開啟 Markdown 語法指南');
   }
 
   /**
@@ -1184,7 +1186,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-show-shortcuts');
     }
-    console.log('從選單顯示快捷鍵列表');
+    logger.info('從選單顯示快捷鍵列表');
   }
 
   /**
@@ -1194,7 +1196,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-check-updates');
     }
-    console.log('從選單檢查更新');
+    logger.info('從選單檢查更新');
   }
 
   /**
@@ -1202,7 +1204,7 @@ class MenuManager {
    */
   openFeedback() {
     shell.openExternal('https://github.com/your-repo/markdown-editor/issues');
-    console.log('從選單開啟意見回饋');
+    logger.info('從選單開啟意見回饋');
   }
 
   // ==================== 設定方法 ====================
@@ -1224,7 +1226,7 @@ class MenuManager {
       if (this.mainWindow && this.mainWindow.webContents) {
         this.mainWindow.webContents.send('menu-import-settings', filePath);
       }
-      console.log('從選單匯入設定:', filePath);
+      logger.info('從選單匯入設定:', filePath);
     }
   }
 
@@ -1235,7 +1237,7 @@ class MenuManager {
     if (this.mainWindow && this.mainWindow.webContents) {
       this.mainWindow.webContents.send('menu-export-settings');
     }
-    console.log('從選單匯出設定');
+    logger.info('從選單匯出設定');
   }
 
   /**
@@ -1256,7 +1258,7 @@ class MenuManager {
       if (this.mainWindow && this.mainWindow.webContents) {
         this.mainWindow.webContents.send('menu-reset-settings');
       }
-      console.log('從選單重設設定');
+      logger.info('從選單重設設定');
     }
   }
 
@@ -1266,7 +1268,7 @@ class MenuManager {
    */
   setMainWindow(mainWindow) {
     this.mainWindow = mainWindow;
-    console.log('選單管理器主視窗引用已設定');
+    logger.info('選單管理器主視窗引用已設定');
   }
 
   /**
@@ -1281,7 +1283,7 @@ class MenuManager {
     this.menu = null;
     this.mainWindow = null;
     
-    console.log('選單管理器已銷毀');
+    logger.info('選單管理器已銷毀');
   }
 }
 

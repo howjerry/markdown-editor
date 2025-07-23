@@ -13,11 +13,11 @@
  */
 
 // 匯入所有必要的模組
-const AppShell = require('./modules/ui/app-shell');
-const Sidebar = require('./modules/ui/sidebar');
-const EditorPanel = require('./modules/ui/editor-panel');
-const NoteList = require('./modules/ui/note-list');
-const SettingsPanel = require('./modules/ui/settings-panel');
+import AppShell from './modules/ui/app-shell.js';
+import Sidebar from './modules/ui/sidebar.js';
+import EditorPanel from './modules/ui/editor-panel.js';
+import NoteList from './modules/ui/note-list.js';
+import SettingsPanel from './modules/ui/settings-panel.js';
 
 /**
  * 主應用程式類別
@@ -1070,13 +1070,7 @@ if (typeof document !== 'undefined') {
 }
 
 // 匯出模組
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    MarkdownEditorApp,
-    initializeApp,
-    getApp
-  };
-}
+export { MarkdownEditorApp, initializeApp, getApp };
 
 // 在瀏覽器環境中加到全域物件
 if (typeof window !== 'undefined') {

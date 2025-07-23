@@ -17,10 +17,10 @@ git_commit_hook: "Completed"
  */
 
 // 導入相關模組
+const path = require('path');
 const { EVENTS, EDITOR_CONFIG, THEME_CONFIG, SHORTCUTS_CONFIG, WINDOW_CONFIG } = require('../../../shared/constants');
 const { PathUtils, ValidationUtils } = require('../../../shared/utils');
-const path = require('path');
-const fs = require('fs').promises;
+const { ipcRenderer } = require('electron');
 
 class SettingsManager {
   constructor() {
@@ -137,11 +137,11 @@ class SettingsManager {
     const configDir = PathUtils.getUserDataPath('config');
     
     try {
-      await fs.access(configDir);
+      await ipcRenderer.invoke('fs-ensure-dir', configDir);
+      console.log('設定目錄確認存在:', configDir);
     } catch (error) {
-      // 目錄不存在，建立它
-      await fs.mkdir(configDir, { recursive: true });
-      console.log('建立設定目錄:', configDir);
+      console.error('建立設定目錄失敗:', error);
+      throw error;
     }
   }
 
@@ -150,22 +150,23 @@ class SettingsManager {
    */
   async loadSettings() {
     try {
-      const settingsData = await fs.readFile(this.settingsPath, 'utf8');
-      const savedSettings = JSON.parse(settingsData);
+      const exists = await ipcRenderer.invoke('fs-exists', this.settingsPath);
       
-      // 合併設定，確保所有新的預設值都被包含
-      this.settings = this.mergeSettings(this.defaultSettings, savedSettings);
-      
-      console.log('設定載入成功');
-    } catch (error) {
-      if (error.code === 'ENOENT') {
+      if (exists) {
+        const savedSettings = await ipcRenderer.invoke('fs-read-json', this.settingsPath);
+        
+        // 合併設定，確保所有新的預設值都被包含
+        this.settings = this.mergeSettings(this.defaultSettings, savedSettings);
+        
+        console.log('設定載入成功');
+      } else {
         console.log('設定檔案不存在，使用預設設定');
         // 儲存預設設定
         await this.saveSettings();
-      } else {
-        console.error('載入設定時發生錯誤:', error);
-        // 使用預設設定但不重寫檔案
       }
+    } catch (error) {
+      console.error('載入設定時發生錯誤:', error);
+      // 使用預設設定但不重寫檔案
     }
   }
 
@@ -174,22 +175,23 @@ class SettingsManager {
    */
   async loadWindowState() {
     try {
-      const windowData = await fs.readFile(this.windowStatePath, 'utf8');
-      const windowState = JSON.parse(windowData);
+      const exists = await ipcRenderer.invoke('fs-exists', this.windowStatePath);
       
-      // 驗證視窗狀態
-      if (this.isValidWindowState(windowState)) {
-        this.settings.windowState = windowState;
-        console.log('視窗狀態載入成功');
+      if (exists) {
+        const windowState = await ipcRenderer.invoke('fs-read-json', this.windowStatePath);
+        
+        // 驗證視窗狀態
+        if (this.isValidWindowState(windowState)) {
+          this.settings.windowState = windowState;
+          console.log('視窗狀態載入成功');
+        } else {
+          console.log('視窗狀態無效，使用預設值');
+        }
       } else {
-        console.log('視窗狀態無效，使用預設值');
+        console.log('視窗狀態檔案不存在，使用預設值');
       }
     } catch (error) {
-      if (error.code === 'ENOENT') {
-        console.log('視窗狀態檔案不存在，使用預設值');
-      } else {
-        console.error('載入視窗狀態時發生錯誤:', error);
-      }
+      console.error('載入視窗狀態時發生錯誤:', error);
     }
   }
 
@@ -202,10 +204,10 @@ class SettingsManager {
       const { windowState, ...otherSettings } = this.settings;
       
       // 儲存一般設定
-      await fs.writeFile(this.settingsPath, JSON.stringify(otherSettings, null, 2), 'utf8');
+      await ipcRenderer.invoke('fs-write-json', this.settingsPath, otherSettings);
       
       // 儲存視窗狀態
-      await fs.writeFile(this.windowStatePath, JSON.stringify(windowState, null, 2), 'utf8');
+      await ipcRenderer.invoke('fs-write-json', this.windowStatePath, windowState);
       
       console.log('設定儲存成功');
     } catch (error) {
@@ -437,7 +439,7 @@ class SettingsManager {
         settings: this.getAll()
       };
       
-      await fs.writeFile(filePath, JSON.stringify(exportData, null, 2), 'utf8');
+      await ipcRenderer.invoke('fs-write-json', filePath, exportData);
       
       this.emit(EVENTS.SETTINGS.EXPORTED, { filePath });
       console.log('設定匯出成功:', filePath);
@@ -453,8 +455,7 @@ class SettingsManager {
    */
   async importSettings(filePath) {
     try {
-      const importData = await fs.readFile(filePath, 'utf8');
-      const data = JSON.parse(importData);
+      const data = await ipcRenderer.invoke('fs-read-json', filePath);
       
       // 驗證匯入檔案格式
       if (!data.settings || typeof data.settings !== 'object') {

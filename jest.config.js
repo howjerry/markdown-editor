@@ -24,7 +24,7 @@ module.exports = {
   moduleFileExtensions: ['js', 'json'],
 
   // 模組路徑對應 (對應 vite.config.js 的 alias)
-  moduleNameMapping: {
+  moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/renderer/$1',
     '^@shared/(.*)$': '<rootDir>/src/shared/$1',
     '^@modules/(.*)$': '<rootDir>/src/renderer/modules/$1',
@@ -106,7 +106,7 @@ module.exports = {
     {
       displayName: 'integration', 
       testMatch: ['<rootDir>/tests/integration/**/*.test.js'],
-      testEnvironment: 'node'
+      testEnvironment: 'jsdom'
     }
   ]
 };

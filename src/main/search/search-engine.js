@@ -23,16 +23,16 @@ const path = require('path');
 // 導入共享模組
 const { 
   isValidNote 
-} = require('../../shared/types');
+} = require(path.join(__dirname, '../../shared/types'));
 const { 
   SEARCH_CONFIG, 
   ERROR_CODES, 
   PERFORMANCE_CONFIG 
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils, 
   PerformanceUtils 
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class SearchEngine {
   constructor(storageManager) {

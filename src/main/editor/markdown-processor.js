@@ -16,6 +16,7 @@ git_commit_hook: "Pending"
  * 整合 marked.js 和 Prism.js 提供完整的 Markdown 處理功能
  */
 
+const path = require('path');
 const { marked } = require('marked');
 const Prism = require('prismjs');
 
@@ -49,10 +50,10 @@ require('prismjs/components/prism-sql');
 const { 
   EDITOR_CONFIG,
   MARKDOWN_CONFIG 
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils 
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class MarkdownProcessor {
   constructor(options = {}) {

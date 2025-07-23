@@ -19,13 +19,16 @@ git_commit_hook: "Completed"
 const { ipcMain, dialog, shell } = require('electron');
 const fs = require('fs').promises;
 const path = require('path');
-const { APP_INFO } = require('../shared/constants');
+const { APP_INFO } = require(path.join(__dirname, '../shared/constants'));
+const { errorHandler, ErrorTypes } = require(path.join(__dirname, '../shared/error-handler'));
+const { logger } = require(path.join(__dirname, '../shared/logger'));
 
 class IPCManager {
-  constructor(mainWindow, trayManager = null, menuManager = null) {
+  constructor(mainWindow, trayManager = null, menuManager = null, updater = null) {
     this.mainWindow = mainWindow;
     this.trayManager = trayManager;
     this.menuManager = menuManager;
+    this.updater = updater;
     
     // IPC 通道註冊狀態
     this.registeredChannels = new Set();
@@ -36,7 +39,7 @@ class IPCManager {
     this.rateLimitWindow = 1000; // 1秒
     this.maxRequestsPerWindow = 100;
     
-    console.log('IPCManager 已初始化');
+    logger.info('IPCManager 已初始化');
   }
 
   /**
@@ -53,12 +56,13 @@ class IPCManager {
       this.registerTrayOperations();
       this.registerDialogOperations();
       this.registerSystemOperations();
+      this.registerUpdateOperations();
       this.registerErrorHandling();
       
-      console.log('IPC 通信通道初始化完成');
+      logger.info('IPC 通信通道初始化完成');
       return true;
     } catch (error) {
-      console.error('IPC 通信通道初始化失敗:', error);
+      logger.error('IPC 通信通道初始化失敗:', error);
       return false;
     }
   }
@@ -74,7 +78,11 @@ class IPCManager {
         const content = await fs.readFile(filePath, 'utf8');
         return { success: true, content };
       } catch (error) {
-        console.error('讀取檔案失敗:', error);
+        logger.error('讀取檔案失敗:', error);
+        await errorHandler.handleError(error, {
+          type: ErrorTypes.FILESYSTEM,
+          context: { operation: 'readFile', path: filePath }
+        });
         return { success: false, error: error.message };
       }
     });
@@ -88,7 +96,11 @@ class IPCManager {
         await fs.writeFile(filePath, content, 'utf8');
         return { success: true };
       } catch (error) {
-        console.error('寫入檔案失敗:', error);
+        logger.error('寫入檔案失敗:', error);
+        await errorHandler.handleError(error, {
+          type: ErrorTypes.FILESYSTEM,
+          context: { operation: 'writeFile', path: filePath }
+        });
         return { success: false, error: error.message };
       }
     });
@@ -111,7 +123,7 @@ class IPCManager {
         await fs.mkdir(dirPath, { recursive: true });
         return { success: true };
       } catch (error) {
-        console.error('建立目錄失敗:', error);
+        logger.error('建立目錄失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -123,7 +135,7 @@ class IPCManager {
         await fs.unlink(filePath);
         return { success: true };
       } catch (error) {
-        console.error('刪除檔案失敗:', error);
+        logger.error('刪除檔案失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -142,7 +154,7 @@ class IPCManager {
         
         return { success: true, items: result };
       } catch (error) {
-        console.error('列出目錄失敗:', error);
+        logger.error('列出目錄失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -164,12 +176,12 @@ class IPCManager {
           }
         };
       } catch (error) {
-        console.error('獲取檔案統計失敗:', error);
+        logger.error('獲取檔案統計失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('檔案操作 IPC 通道已註冊');
+    logger.info('檔案操作 IPC 通道已註冊');
   }
 
   /**
@@ -184,7 +196,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('最小化視窗失敗:', error);
+        logger.error('最小化視窗失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -201,7 +213,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('最大化視窗失敗:', error);
+        logger.error('最大化視窗失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -214,7 +226,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('關閉視窗失敗:', error);
+        logger.error('關閉視窗失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -240,7 +252,7 @@ class IPCManager {
         }
         return { success: false, error: 'No main window available' };
       } catch (error) {
-        console.error('獲取視窗狀態失敗:', error);
+        logger.error('獲取視窗狀態失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -253,7 +265,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('設定視窗邊界失敗:', error);
+        logger.error('設定視窗邊界失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -266,12 +278,12 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('聚焦視窗失敗:', error);
+        logger.error('聚焦視窗失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('視窗操作 IPC 通道已註冊');
+    logger.info('視窗操作 IPC 通道已註冊');
   }
 
   /**
@@ -295,7 +307,7 @@ class IPCManager {
         
         return { success: true };
       } catch (error) {
-        console.error('處理筆記狀態變更失敗:', error);
+        logger.error('處理筆記狀態變更失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -310,7 +322,7 @@ class IPCManager {
         
         return { success: true };
       } catch (error) {
-        console.error('處理編輯器狀態變更失敗:', error);
+        logger.error('處理編輯器狀態變更失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -325,12 +337,12 @@ class IPCManager {
         
         return { success: true, timestamp: new Date().toISOString() };
       } catch (error) {
-        console.error('自動儲存筆記失敗:', error);
+        logger.error('自動儲存筆記失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('筆記操作 IPC 通道已註冊');
+    logger.info('筆記操作 IPC 通道已註冊');
   }
 
   /**
@@ -353,7 +365,7 @@ class IPCManager {
         
         return { success: true, theme };
       } catch (error) {
-        console.error('設定主題失敗:', error);
+        logger.error('設定主題失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -367,12 +379,12 @@ class IPCManager {
           theme: nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
         };
       } catch (error) {
-        console.error('獲取系統主題失敗:', error);
+        logger.error('獲取系統主題失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('主題操作 IPC 通道已註冊');
+    logger.info('主題操作 IPC 通道已註冊');
   }
 
   /**
@@ -387,7 +399,7 @@ class IPCManager {
           info: APP_INFO
         };
       } catch (error) {
-        console.error('獲取應用程式資訊失敗:', error);
+        logger.error('獲取應用程式資訊失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -403,7 +415,7 @@ class IPCManager {
           nodeVersion: process.versions.node || 'unknown'
         };
       } catch (error) {
-        console.error('獲取應用程式版本失敗:', error);
+        logger.error('獲取應用程式版本失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -417,12 +429,12 @@ class IPCManager {
           path: app.getPath('userData')
         };
       } catch (error) {
-        console.error('獲取用戶資料目錄失敗:', error);
+        logger.error('獲取用戶資料目錄失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('設定操作 IPC 通道已註冊');
+    logger.info('設定操作 IPC 通道已註冊');
   }
 
   /**
@@ -445,12 +457,12 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('更新選單狀態失敗:', error);
+        logger.error('更新選單狀態失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('選單操作 IPC 通道已註冊');
+    logger.info('選單操作 IPC 通道已註冊');
   }
 
   /**
@@ -465,7 +477,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('顯示托盤通知失敗:', error);
+        logger.error('顯示托盤通知失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -478,7 +490,7 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('設定托盤未讀狀態失敗:', error);
+        logger.error('設定托盤未讀狀態失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -491,12 +503,12 @@ class IPCManager {
         }
         return { success: true };
       } catch (error) {
-        console.error('更新托盤最近筆記失敗:', error);
+        logger.error('更新托盤最近筆記失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('托盤操作 IPC 通道已註冊');
+    logger.info('托盤操作 IPC 通道已註冊');
   }
 
   /**
@@ -509,7 +521,7 @@ class IPCManager {
         const result = await dialog.showSaveDialog(this.mainWindow, options);
         return { success: true, result };
       } catch (error) {
-        console.error('顯示儲存對話框失敗:', error);
+        logger.error('顯示儲存對話框失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -520,7 +532,7 @@ class IPCManager {
         const result = await dialog.showOpenDialog(this.mainWindow, options);
         return { success: true, result };
       } catch (error) {
-        console.error('顯示開啟對話框失敗:', error);
+        logger.error('顯示開啟對話框失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -531,7 +543,7 @@ class IPCManager {
         const result = await dialog.showMessageBox(this.mainWindow, options);
         return { success: true, result };
       } catch (error) {
-        console.error('顯示訊息對話框失敗:', error);
+        logger.error('顯示訊息對話框失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -542,12 +554,12 @@ class IPCManager {
         dialog.showErrorBox(title, content);
         return { success: true };
       } catch (error) {
-        console.error('顯示錯誤對話框失敗:', error);
+        logger.error('顯示錯誤對話框失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('對話框操作 IPC 通道已註冊');
+    logger.info('對話框操作 IPC 通道已註冊');
   }
 
   /**
@@ -562,7 +574,7 @@ class IPCManager {
         await shell.openExternal(url);
         return { success: true };
       } catch (error) {
-        console.error('開啟外部連結失敗:', error);
+        logger.error('開啟外部連結失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -574,7 +586,7 @@ class IPCManager {
         shell.showItemInFolder(fullPath);
         return { success: true };
       } catch (error) {
-        console.error('在檔案管理器中顯示檔案失敗:', error);
+        logger.error('在檔案管理器中顯示檔案失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -594,12 +606,120 @@ class IPCManager {
           }
         };
       } catch (error) {
-        console.error('獲取系統資訊失敗:', error);
+        logger.error('獲取系統資訊失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('系統操作 IPC 通道已註冊');
+    logger.info('系統操作 IPC 通道已註冊');
+  }
+
+  /**
+   * 註冊更新操作通道
+   */
+  registerUpdateOperations() {
+    // 檢查更新
+    this.registerChannel('update-check', async (event) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        const result = await this.updater.checkForUpdates();
+        return { success: true, result };
+      } catch (error) {
+        logger.error('檢查更新失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 獲取更新狀態
+    this.registerChannel('update-get-status', (event) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        const status = this.updater.getStatus();
+        return { success: true, status };
+      } catch (error) {
+        logger.error('獲取更新狀態失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 下載更新
+    this.registerChannel('update-download', async (event) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        await this.updater.downloadUpdate();
+        return { success: true };
+      } catch (error) {
+        logger.error('下載更新失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 安裝更新
+    this.registerChannel('update-install', (event) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        this.updater.quitAndInstall();
+        return { success: true };
+      } catch (error) {
+        logger.error('安裝更新失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 設定自動更新
+    this.registerChannel('update-set-auto', (event, enabled) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        // 根據設定啟用或停用定期檢查
+        if (enabled) {
+          this.updater.startPeriodicCheck();
+        } else {
+          this.updater.stopPeriodicCheck();
+        }
+        
+        return { success: true, enabled };
+      } catch (error) {
+        logger.error('設定自動更新失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    // 設定更新檢查間隔
+    this.registerChannel('update-set-interval', (event, hours) => {
+      try {
+        if (!this.updater) {
+          return { success: false, error: '更新系統未初始化' };
+        }
+        
+        // 驗證小時數
+        if (typeof hours !== 'number' || hours < 1 || hours > 168) {
+          return { success: false, error: '更新間隔必須在 1-168 小時之間' };
+        }
+        
+        this.updater.setCheckInterval(hours);
+        return { success: true, interval: hours };
+      } catch (error) {
+        logger.error('設定更新檢查間隔失敗:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    logger.info('更新操作 IPC 通道已註冊');
   }
 
   /**
@@ -609,14 +729,14 @@ class IPCManager {
     // 處理渲染程序錯誤
     this.registerChannel('error-report', (event, errorData) => {
       try {
-        console.error('渲染程序錯誤報告:', errorData);
+        logger.error('渲染程序錯誤報告:', errorData);
         
         // 可以在這裡實作錯誤日誌記錄
         // 例如寫入錯誤日誌檔案或發送到錯誤追蹤服務
         
         return { success: true, timestamp: new Date().toISOString() };
       } catch (error) {
-        console.error('處理錯誤報告失敗:', error);
+        logger.error('處理錯誤報告失敗:', error);
         return { success: false, error: error.message };
       }
     });
@@ -624,19 +744,19 @@ class IPCManager {
     // 處理未捕獲的異常
     this.registerChannel('error-unhandled', (event, errorData) => {
       try {
-        console.error('未捕獲的渲染程序異常:', errorData);
+        logger.error('未捕獲的渲染程序異常:', errorData);
         
         // 記錄嚴重錯誤
         this.logCriticalError(errorData);
         
         return { success: true };
       } catch (error) {
-        console.error('處理未捕獲異常失敗:', error);
+        logger.error('處理未捕獲異常失敗:', error);
         return { success: false, error: error.message };
       }
     });
 
-    console.log('錯誤處理 IPC 通道已註冊');
+    logger.info('錯誤處理 IPC 通道已註冊');
   }
 
   /**
@@ -646,7 +766,7 @@ class IPCManager {
    */
   registerChannel(channel, handler) {
     if (this.registeredChannels.has(channel)) {
-      console.warn(`IPC 通道 ${channel} 已存在，將覆蓋現有處理器`);
+      logger.warn(`IPC 通道 ${channel} 已存在，將覆蓋現有處理器`);
     }
 
     // 包裝處理器以加入安全檢查和錯誤處理
@@ -654,7 +774,7 @@ class IPCManager {
       try {
         // 頻率限制檢查
         if (!this.checkRateLimit(event.sender)) {
-          console.warn('IPC 請求頻率超限');
+          logger.warn('IPC 請求頻率超限');
           return { success: false, error: 'Rate limit exceeded' };
         }
 
@@ -662,7 +782,7 @@ class IPCManager {
         const result = await handler(event, ...args);
         return result;
       } catch (error) {
-        console.error(`IPC 通道 ${channel} 處理錯誤:`, error);
+        logger.error(`IPC 通道 ${channel} 處理錯誤:`, error);
         return { success: false, error: error.message };
       }
     };
@@ -670,7 +790,7 @@ class IPCManager {
     ipcMain.handle(channel, wrappedHandler);
     this.registeredChannels.add(channel);
     
-    console.log(`IPC 通道已註冊: ${channel}`);
+    logger.info(`IPC 通道已註冊: ${channel}`);
   }
 
   /**
@@ -773,7 +893,7 @@ class IPCManager {
       process: 'renderer'
     };
     
-    console.error('嚴重錯誤:', logEntry);
+    logger.error('嚴重錯誤:', logEntry);
     
     // 可以在這裡實作寫入錯誤日誌檔案的邏輯
   }
@@ -791,7 +911,7 @@ class IPCManager {
       }
       return false;
     } catch (error) {
-      console.error('發送訊息到渲染程序失敗:', error);
+      logger.error('發送訊息到渲染程序失敗:', error);
       return false;
     }
   }
@@ -814,7 +934,7 @@ class IPCManager {
       
       return true;
     } catch (error) {
-      console.error('廣播訊息失敗:', error);
+      logger.error('廣播訊息失敗:', error);
       return false;
     }
   }
@@ -825,7 +945,7 @@ class IPCManager {
    */
   setMainWindow(mainWindow) {
     this.mainWindow = mainWindow;
-    console.log('IPC 管理器主視窗引用已設定');
+    logger.info('IPC 管理器主視窗引用已設定');
   }
 
   /**
@@ -834,7 +954,7 @@ class IPCManager {
    */
   setTrayManager(trayManager) {
     this.trayManager = trayManager;
-    console.log('IPC 管理器托盤管理器引用已設定');
+    logger.info('IPC 管理器托盤管理器引用已設定');
   }
 
   /**
@@ -843,7 +963,16 @@ class IPCManager {
    */
   setMenuManager(menuManager) {
     this.menuManager = menuManager;
-    console.log('IPC 管理器選單管理器引用已設定');
+    logger.info('IPC 管理器選單管理器引用已設定');
+  }
+
+  /**
+   * 設定更新器引用
+   * @param {AutoUpdater} updater - 更新器實例
+   */
+  setUpdater(updater) {
+    this.updater = updater;
+    logger.info('IPC 管理器更新器引用已設定');
   }
 
   /**
@@ -879,9 +1008,9 @@ class IPCManager {
       this.trayManager = null;
       this.menuManager = null;
       
-      console.log('IPC 管理器已銷毀');
+      logger.info('IPC 管理器已銷毀');
     } catch (error) {
-      console.error('銷毀 IPC 管理器失敗:', error);
+      logger.error('銷毀 IPC 管理器失敗:', error);
     }
   }
 }

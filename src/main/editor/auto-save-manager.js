@@ -28,13 +28,13 @@ const {
   EVENTS,
   FILE_CONFIG,
   BACKUP_CONFIG
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils,
   DateUtils,
   PerformanceUtils,
   PathUtils
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class AutoSaveManager extends EventEmitter {
   constructor(storageManager, options = {}) {

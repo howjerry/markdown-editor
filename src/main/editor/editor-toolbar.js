@@ -16,6 +16,7 @@ git_commit_hook: "Pending"
  * 提供豐富的編輯功能和自訂快捷鍵支援
  */
 
+const path = require('path');
 const EventEmitter = require('events');
 
 // 導入共享模組
@@ -24,12 +25,12 @@ const {
   KEYBOARD_CONFIG,
   TOOLBAR_CONFIG,
   EVENTS
-} = require('../../shared/constants');
+} = require(path.join(__dirname, '../../shared/constants'));
 const { 
   StringUtils,
   KeyboardUtils,
   ElementUtils
-} = require('../../shared/utils');
+} = require(path.join(__dirname, '../../shared/utils'));
 
 class EditorToolbar extends EventEmitter {
   constructor(editorManager, options = {}) {

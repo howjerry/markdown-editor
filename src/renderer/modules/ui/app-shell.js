@@ -886,8 +886,4 @@ class AppShell {
 }
 
 // 匯出類別
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = AppShell;
-} else if (typeof window !== 'undefined') {
-  window.AppShell = AppShell;
-}
+export default AppShell;

@@ -18,7 +18,7 @@ git_commit_hook: "Completed"
 
 const { Tray, Menu, nativeImage, dialog, shell, app, BrowserWindow } = require('electron');
 const path = require('path');
-const { APP_INFO } = require('../shared/constants');
+const { APP_INFO } = require(path.join(__dirname, '../shared/constants'));
 
 class TrayManager {
   constructor(mainWindow) {

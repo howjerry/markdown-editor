@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日誌系統測試</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 14px;
+        }
+        .button:hover {
+            background: #005a8b;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+        }
+        .log-controls {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        #console-output {
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 4px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 日誌系統測試</h1>
+        
+        <div class="status" id="status">
+            正在初始化日誌系統...
+        </div>
+        
+        <div class="log-controls">
+            <h3>測試功能</h3>
+            <button class="button" id="testNewNote" onclick="testCreateNewNote()">測試新增筆記</button>
+            <button class="button" onclick="testDOMElements()">測試 DOM 元素</button>
+            <button class="button" onclick="testEventBinding()">測試事件綁定</button>
+            <button class="button" onclick="logger.export()">匯出日誌</button>
+            <button class="button" onclick="logger.clear()">清除日誌</button>
+        </div>
+
+        <div class="log-controls">
+            <h3>日誌檢視 (按 Ctrl+Shift+L 也可開啟日誌檢視器)</h3>
+            <div id="console-output"></div>
+        </div>
+
+        <div class="log-controls">
+            <h3>模擬 DOM 元素</h3>
+            <button class="button" id="newNoteBtn">新增筆記按鈕</button>
+            <button class="button" id="heroNewNoteBtn">Hero 新增筆記</button>
+            <div id="editorModal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 2px solid #ccc; border-radius: 8px; z-index: 1000;">
+                <h3>編輯器模態框</h3>
+                <input type="text" id="noteTitle" placeholder="筆記標題" style="width: 100%; margin: 10px 0; padding: 8px;">
+                <textarea id="editor" placeholder="筆記內容" style="width: 100%; height: 100px; margin: 10px 0; padding: 8px;"></textarea>
+                <button class="button" onclick="closeEditor()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入日誌系統 -->
+    <script src="src/renderer/logger.js"></script>
+    
+    <script>
+        // 等待日誌系統載入
+        document.addEventListener('DOMContentLoaded', () => {
+            const status = document.getElementById('status');
+            const consoleOutput = document.getElementById('console-output');
+            
+            // 檢查日誌系統是否載入
+            if (window.logger) {
+                status.innerHTML = '✅ 日誌系統已載入！按 Ctrl+Shift+L 開啟日誌檢視器';
+                status.style.background = '#d4edda';
+                status.style.borderColor = '#c3e6cb';
+                
+                logger.info('測試頁面載入完成');
+                logger.createViewer();
+                
+                // 重定向 console.log 到我們的輸出區域
+                const originalLog = console.log;
+                const originalError = console.error;
+                const originalWarn = console.warn;
+                
+                const addToOutput = (type, message, data) => {
+                    const timestamp = new Date().toLocaleTimeString();
+                    const logLine = `[${timestamp}] [${type}] ${message}${data ? ' ' + JSON.stringify(data) : ''}\n`;
+                    consoleOutput.textContent += logLine;
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                };
+                
+                console.log = (msg, data) => {
+                    originalLog(msg, data);
+                    addToOutput('LOG', msg, data);
+                };
+                
+                console.error = (msg, data) => {
+                    originalError(msg, data);
+                    addToOutput('ERROR', msg, data);
+                };
+                
+                console.warn = (msg, data) => {
+                    originalWarn(msg, data);
+                    addToOutput('WARN', msg, data);
+                };
+                
+            } else {
+                status.innerHTML = '❌ 日誌系統載入失敗';
+                status.style.background = '#f8d7da';
+                status.style.borderColor = '#f5c6cb';
+            }
+        });
+
+        // 測試函數
+        function testCreateNewNote() {
+            logger.info('開始測試新增筆記功能');
+            
+            try {
+                const newNote = {
+                    id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+                    title: '測試筆記',
+                    content: '這是一個測試筆記',
+                    tags: [],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                logger.debug('新筆記物件已建立', newNote);
+                
+                // 測試開啟編輯器
+                const editorModal = document.getElementById('editorModal');
+                const noteTitle = document.getElementById('noteTitle');
+                const editor = document.getElementById('editor');
+                
+                if (editorModal && noteTitle && editor) {
+                    noteTitle.value = newNote.title;
+                    editor.value = newNote.content;
+                    editorModal.style.display = 'block';
+                    
+                    logger.info('編輯器已開啟', { 
+                        noteId: newNote.id,
+                        title: newNote.title 
+                    });
+                } else {
+                    logger.error('編輯器元素不存在', {
+                        editorModal: !!editorModal,
+                        noteTitle: !!noteTitle,
+                        editor: !!editor
+                    });
+                }
+                
+            } catch (error) {
+                logger.error('測試新增筆記失敗', {
+                    error: error.message,
+                    stack: error.stack
+                });
+            }
+        }
+        
+        function testDOMElements() {
+            logger.info('開始測試 DOM 元素');
+            
+            const elements = {
+                newNoteBtn: document.getElementById('newNoteBtn'),
+                heroNewNoteBtn: document.getElementById('heroNewNoteBtn'),
+                editorModal: document.getElementById('editorModal'),
+                noteTitle: document.getElementById('noteTitle'),
+                editor: document.getElementById('editor')
+            };
+            
+            const missingElements = Object.entries(elements)
+                .filter(([key, element]) => !element)
+                .map(([key]) => key);
+            
+            logger.debug('DOM 元素檢查結果', {
+                totalElements: Object.keys(elements).length,
+                foundElements: Object.keys(elements).length - missingElements.length,
+                missingElements
+            });
+            
+            if (missingElements.length > 0) {
+                logger.warn('部分 DOM 元素未找到', { missingElements });
+            } else {
+                logger.info('所有 DOM 元素都存在');
+            }
+        }
+        
+        function testEventBinding() {
+            logger.info('開始測試事件綁定');
+            
+            const testButton = document.getElementById('testNewNote');
+            if (testButton) {
+                logger.debug('測試按鈕存在，綁定點擊事件');
+                
+                // 移除舊的事件監聽器並添加新的
+                testButton.removeEventListener('click', testCreateNewNote);
+                testButton.addEventListener('click', () => {
+                    logger.userAction('點擊測試按鈕');
+                    testCreateNewNote();
+                });
+                
+                logger.info('事件綁定完成');
+            } else {
+                logger.error('測試按鈕不存在');
+            }
+        }
+        
+        function closeEditor() {
+            logger.info('關閉編輯器');
+            const editorModal = document.getElementById('editorModal');
+            if (editorModal) {
+                editorModal.style.display = 'none';
+                logger.debug('編輯器已關閉');
+            }
+        }
+
+        // 綁定真實的按鈕事件
+        window.addEventListener('load', () => {
+            const buttons = ['newNoteBtn', 'heroNewNoteBtn'];
+            buttons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        logger.userAction(`點擊 ${btnId}`);
+                        testCreateNewNote();
+                    });
+                    logger.debug(`已綁定 ${btnId} 事件`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
