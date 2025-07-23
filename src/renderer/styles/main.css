@@ -30,6 +30,7 @@
 @import './themes/light.css';
 @import './themes/dark.css';
 @import './themes/auto.css';
+@import './themes/minimal.css';
 
 /* 組件樣式 (Component Styles) */
 @import './components/app-shell.css';
