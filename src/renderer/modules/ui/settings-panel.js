@@ -524,6 +524,7 @@ class SettingsPanel {
           <option value="light" ${this.state.settings.theme === 'light' ? 'selected' : ''}>淺色主題</option>
           <option value="dark" ${this.state.settings.theme === 'dark' ? 'selected' : ''}>深色主題</option>
           <option value="auto" ${this.state.settings.theme === 'auto' ? 'selected' : ''}>跟隨系統</option>
+          <option value="minimal" ${this.state.settings.theme === 'minimal' ? 'selected' : ''}>極簡主題</option>
         </select>
       </div>
 
@@ -801,7 +802,7 @@ class SettingsPanel {
 
   /**
    * 套用主題
-   * @param {string} theme - 主題名稱
+   * @param {string} theme - 主題名稱 ('light', 'dark', 'auto', 'minimal')
    */
   applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -1238,6 +1239,4 @@ class SettingsPanel {
 }
 
 // 匯出模組
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = SettingsPanel;
-}
+export default SettingsPanel;

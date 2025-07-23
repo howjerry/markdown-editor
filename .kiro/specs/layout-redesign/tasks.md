@@ -2,13 +2,13 @@
 
 ## 1. 主題基礎設施
 
-- [ ] 1.1 創建極簡主題 CSS 檔案並整合到主題系統
+- [x] 1.1 創建極簡主題 CSS 檔案並整合到主題系統
   - 在 `src/renderer/styles/themes/` 目錄下創建 `minimal.css` 檔案
   - 設定基本檔案結構和註釋
   - 在 `src/renderer/styles/main.css` 中引入新主題檔案
   - (Covers Req: 2.2, 4.1, 4.4)
 
-- [ ] 1.2 在 UIManager 中新增極簡主題支援
+- [x] 1.2 在 UIManager 中新增極簡主題支援
   - 更新 `src/renderer/modules/ui/ui-manager.js` 中的主題列表
   - 新增 'minimal' 作為有效的主題選項
   - 確保主題切換邏輯正確處理新主題
