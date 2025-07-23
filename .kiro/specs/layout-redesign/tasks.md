@@ -110,7 +110,7 @@
 
 ## 6. 動畫系統實作
 
-- [ ] 6.1 創建基礎動畫關鍵影格
+- [x] 6.1 創建基礎動畫關鍵影格
   - 在 `minimal.css` 中定義 @keyframes fadeIn
   - 定義 @keyframes slideUp
   - 定義其他必要的動畫關鍵影格

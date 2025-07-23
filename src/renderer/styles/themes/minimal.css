@@ -507,7 +507,198 @@ git_commit_hook: Completed
 
 /* EditorPanel 樣式 - 將在任務 5.x 中實作 */
 
-/* 動畫系統 - 將在任務 6.x 中實作 */
+/* ===========================
+   動畫系統 - 滾動觸發動畫
+   =========================== */
+
+/* 滾動觸發動畫基礎類別 */
+[data-theme="minimal"] .animate-on-scroll {
+  /* 初始狀態 - 元素尚未進入視窗 */
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity var(--transition-slow) var(--ease-minimal-out),
+              transform var(--transition-slow) var(--ease-minimal-out);
+  
+  /* 效能優化 */
+  will-change: opacity, transform;
+}
+
+/* 元素進入視窗後的狀態 */
+[data-theme="minimal"] .animate-on-scroll.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 不同方向的滾動動畫變體 */
+[data-theme="minimal"] .animate-on-scroll--left {
+  transform: translateX(-30px);
+}
+
+[data-theme="minimal"] .animate-on-scroll--left.in-view {
+  transform: translateX(0);
+}
+
+[data-theme="minimal"] .animate-on-scroll--right {
+  transform: translateX(30px);
+}
+
+[data-theme="minimal"] .animate-on-scroll--right.in-view {
+  transform: translateX(0);
+}
+
+/* 縮放進入效果 */
+[data-theme="minimal"] .animate-on-scroll--scale {
+  transform: scale(0.95);
+}
+
+[data-theme="minimal"] .animate-on-scroll--scale.in-view {
+  transform: scale(1);
+}
+
+/* 組合效果 - 同時滑動和縮放 */
+[data-theme="minimal"] .animate-on-scroll--slide-scale {
+  transform: translateY(30px) scale(0.97);
+}
+
+[data-theme="minimal"] .animate-on-scroll--slide-scale.in-view {
+  transform: translateY(0) scale(1);
+}
+
+/* 漸進式延遲動畫 - 用於列表項目 */
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(2) {
+  transition-delay: 100ms;
+}
+
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(3) {
+  transition-delay: 200ms;
+}
+
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(4) {
+  transition-delay: 300ms;
+}
+
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(5) {
+  transition-delay: 400ms;
+}
+
+[data-theme="minimal"] .animate-on-scroll--stagger:nth-child(n+6) {
+  transition-delay: 500ms;
+}
+
+/* 文章段落動畫 - 較慢的動畫速度 */
+[data-theme="minimal"] .animate-on-scroll--paragraph {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--transition-slower) var(--ease-minimal),
+              transform var(--transition-slower) var(--ease-minimal);
+}
+
+[data-theme="minimal"] .animate-on-scroll--paragraph.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 標題動畫 - 更顯著的效果 */
+[data-theme="minimal"] .animate-on-scroll--heading {
+  opacity: 0;
+  transform: translateY(40px) scale(0.98);
+  transition: all var(--transition-slow) var(--ease-minimal-bounce);
+}
+
+[data-theme="minimal"] .animate-on-scroll--heading.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 圖片載入效果 */
+[data-theme="minimal"] .animate-on-scroll--image {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.05);
+  transition: all var(--transition-slow) var(--ease-minimal-out);
+}
+
+[data-theme="minimal"] .animate-on-scroll--image.in-view {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+/* 程式碼區塊動畫 */
+[data-theme="minimal"] .animate-on-scroll--code {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all var(--transition-base) var(--ease-minimal);
+}
+
+[data-theme="minimal"] .animate-on-scroll--code.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 互動元素的滾動動畫 */
+[data-theme="minimal"] .animate-on-scroll--interactive {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all var(--transition-fast) var(--ease-minimal-bounce);
+}
+
+[data-theme="minimal"] .animate-on-scroll--interactive.in-view {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 重複動畫支援 - 元素離開視窗後重置 */
+[data-theme="minimal"] .animate-on-scroll--repeat:not(.in-view) {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* 單次動畫 - 觸發後保持狀態 */
+[data-theme="minimal"] .animate-on-scroll--once.in-view {
+  /* 移除 will-change 以節省資源 */
+  will-change: auto;
+}
+
+/* 延遲顯示 - 用於重要內容 */
+[data-theme="minimal"] .animate-on-scroll--delayed {
+  transition-delay: var(--animation-delay-lg);
+}
+
+/* 快速顯示 - 用於次要元素 */
+[data-theme="minimal"] .animate-on-scroll--fast {
+  transition-duration: var(--transition-fast);
+}
+
+/* 超慢顯示 - 用於背景元素 */
+[data-theme="minimal"] .animate-on-scroll--slower {
+  transition-duration: var(--transition-slower);
+}
+
+/* 視差滾動效果準備 */
+[data-theme="minimal"] .animate-on-scroll--parallax {
+  transform: translateY(50px);
+  transition: transform 1200ms var(--ease-minimal);
+}
+
+[data-theme="minimal"] .animate-on-scroll--parallax.in-view {
+  transform: translateY(0);
+}
+
+/* 無障礙設計 - 減少動畫模式 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="minimal"] .animate-on-scroll,
+  [data-theme="minimal"] [class*="animate-on-scroll--"] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition-delay: 0ms !important;
+  }
+}
 
 /* 章節標記系統 - 將在任務 7.x 中實作 */
 
