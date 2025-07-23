@@ -2349,6 +2349,28 @@ git_commit_hook: Completed
   will-change: auto;
 }
 
+/* 效能優化 - GPU 加速和合成層優化 */
+[data-theme="minimal"] .sidebar,
+[data-theme="minimal"] .notification,
+[data-theme="minimal"] .animate-on-scroll {
+  transform: translateZ(0); /* 強制 GPU 加速 */
+  backface-visibility: hidden; /* 避免背面渲染 */
+}
+
+/* 動畫元素效能優化 */
+[data-theme="minimal"] .sidebar:hover,
+[data-theme="minimal"] .notification.show,
+[data-theme="minimal"] .animate-on-scroll.in-view {
+  will-change: transform, opacity;
+}
+
+/* 動畫完成後清理 will-change */
+[data-theme="minimal"] .sidebar:not(:hover),
+[data-theme="minimal"] .notification:not(.show),
+[data-theme="minimal"] .animate-on-scroll:not(.in-view) {
+  will-change: auto;
+}
+
 /* 在視窗調整時保持佈局穩定 */
 [data-theme="minimal"] .app-shell {
   contain: layout;
@@ -2398,6 +2420,53 @@ git_commit_hook: Completed
 [data-theme="minimal"] .notification-container {
   contain: strict;
   will-change: transform;
+}
+
+/* CSS 選擇器效能優化 */
+/* 使用高效的類別選擇器而非元素選擇器 */
+[data-theme="minimal"] .btn,
+[data-theme="minimal"] .input,
+[data-theme="minimal"] .textarea {
+  /* 合併通用樣式以減少重複 */
+  font-family: var(--font-mono);
+  transition: var(--transition-all);
+}
+
+/* 避免昂貴的 :nth-child 選擇器，改用類別 */
+[data-theme="minimal"] .content-block-1 { animation-delay: 0ms; }
+[data-theme="minimal"] .content-block-2 { animation-delay: 100ms; }
+[data-theme="minimal"] .content-block-3 { animation-delay: 200ms; }
+[data-theme="minimal"] .content-block-4 { animation-delay: 300ms; }
+[data-theme="minimal"] .content-block-5 { animation-delay: 400ms; }
+
+/* 使用 contain 屬性優化重繪和重排 */
+[data-theme="minimal"] .editor-textarea,
+[data-theme="minimal"] .preview-content,
+[data-theme="minimal"] .sidebar-content {
+  contain: layout style paint;
+}
+
+/* 優化滾動效能 */
+[data-theme="minimal"] .scrollable {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+  scrollbar-width: thin;
+  will-change: scroll-position;
+}
+
+/* 主題切換優化 - 使用 CSS 變數避免重複計算 */
+:root[data-theme="minimal"] {
+  /* 預計算的複合值 */
+  --shadow-focus: 0 0 0 4px rgba(0, 0, 0, 0.2);
+  --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-notification: 0 4px 12px rgba(0, 0, 0, 0.15);
+  
+  /* 優化的過渡組合 */
+  --transition-button: background-color var(--transition-base), 
+                      color var(--transition-base), 
+                      transform var(--transition-fast);
+  --transition-input: border-color var(--transition-base), 
+                     box-shadow var(--transition-base);
 }
 
 /* ============================================================================
