@@ -17,11 +17,20 @@ git_commit_hook: "Completed"
  */
 
 // 導入相關模組
+const path = require('path');
 const { THEME_CONFIG, EVENTS, PERFORMANCE_CONFIG } = require('../../../shared/constants');
 const { PerformanceUtils, ElementUtils } = require('../../../shared/utils');
 
 class UIManager {
-  constructor() {
+  constructor(options = {}) {
+    // 儲存選項和依賴
+    this.options = options;
+    this.container = options.container;
+    this.storageManager = options.storageManager;
+    this.noteManager = options.noteManager;
+    this.markdownEditor = options.markdownEditor;
+    this.settings = options.settings || {};
+    
     // 當前狀態
     this.state = {
       theme: 'auto',
@@ -124,105 +133,156 @@ class UIManager {
     ];
 
     elementIds.forEach(id => {
-      const element = document.getElementById(id);
-      if (element) {
-        this.elements.set(id, element);
+      try {
+        const element = typeof document !== 'undefined' ? document.getElementById(id) : null;
+        if (element) {
+          this.elements.set(id, element);
+        }
+      } catch (error) {
+        console.warn(`無法快取元素 ${id}:`, error.message);
       }
     });
 
     // 快取元素集合
-    this.elements.set('parallaxElements', document.querySelectorAll('.parallax-element'));
-    this.elements.set('animatedElements', document.querySelectorAll('.fade-in, .slide-in'));
+    try {
+      const parallaxElements = typeof document !== 'undefined' ? document.querySelectorAll('.parallax-element') : [];
+      this.elements.set('parallaxElements', parallaxElements);
+    } catch (error) {
+      console.warn('無法快取 parallax 元素:', error.message);
+      this.elements.set('parallaxElements', []);
+    }
+    try {
+      const animatedElements = typeof document !== 'undefined' ? document.querySelectorAll('.fade-in, .slide-in') : [];
+      this.elements.set('animatedElements', animatedElements);
+    } catch (error) {
+      console.warn('無法快取動畫元素:', error.message);
+      this.elements.set('animatedElements', []);
+    }
   }
 
   /**
    * 檢測使用者偏好設定
    */
   detectUserPreferences() {
-    // 檢測偏好的顏色方案
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      this.state.theme = 'dark';
-    } else {
+    try {
+      // 檢測偏好的顏色方案
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        this.state.theme = 'dark';
+      } else {
+        this.state.theme = 'light';
+      }
+
+      // 檢測是否偏好減少動畫
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.animations.reducedMotion = true;
+        this.animations.parallaxEnabled = false;
+        this.state.isAnimationEnabled = false;
+      } else {
+        this.animations.reducedMotion = false;
+        this.animations.parallaxEnabled = true;
+        this.state.isAnimationEnabled = true;
+      }
+
+      // 檢測當前斷點
+      this.updateBreakpoint();
+    } catch (error) {
+      console.warn('無法檢測使用者偏好設定:', error.message);
+      // 設定預設值
       this.state.theme = 'light';
+      this.animations.reducedMotion = false;
+      this.animations.parallaxEnabled = true;
+      this.state.isAnimationEnabled = true;
     }
-
-    // 檢測是否偏好減少動畫
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.animations.reducedMotion = true;
-      this.animations.parallaxEnabled = false;
-      this.state.isAnimationEnabled = false;
-    }
-
-    // 檢測當前斷點
-    this.updateBreakpoint();
   }
 
   /**
    * 初始化主題系統
    */
   initializeThemeSystem() {
-    // 從 localStorage 讀取主題設定
-    const savedTheme = localStorage.getItem('app-theme');
-    if (savedTheme && THEME_CONFIG.THEMES.includes(savedTheme)) {
-      this.state.theme = savedTheme;
-    }
+    try {
+      // 從 localStorage 讀取主題設定
+      const savedTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('app-theme') : null;
+      if (savedTheme && THEME_CONFIG.THEMES.includes(savedTheme)) {
+        this.state.theme = savedTheme;
+      }
 
-    // 應用主題
-    this.applyTheme(this.state.theme);
+      // 應用主題
+      this.applyTheme(this.state.theme);
 
-    // 監聽系統主題變更
-    if (window.matchMedia) {
-      const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      darkModeQuery.addEventListener('change', (e) => {
-        if (this.state.theme === 'auto') {
-          this.applyTheme('auto');
-        }
-      });
+      // 監聽系統主題變更
+      if (typeof window !== 'undefined' && window.matchMedia) {
+        const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        darkModeQuery.addEventListener('change', (e) => {
+          if (this.state.theme === 'auto') {
+            this.applyTheme('auto');
+          }
+        });
+      }
+    } catch (error) {
+      console.warn('無法初始化主題系統:', error.message);
+      // 使用預設主題
+      this.state.theme = 'light';
+      this.applyTheme(this.state.theme);
     }
   }
 
   /**
    * 應用主題
-   * @param {string} theme - 主題名稱 ('light', 'dark', 'auto')
+   * @param {string} theme - 主題名稱 ('light', 'dark', 'auto', 'minimal')
    */
   applyTheme(theme) {
-    const root = document.documentElement;
-    const themeLink = document.getElementById('theme-css');
+    try {
+      // 安全地取得 DOM 元素
+      const root = typeof document !== 'undefined' ? document.documentElement : null;
+      const themeLink = typeof document !== 'undefined' ? document.getElementById('theme-css') : null;
 
-    // 移除舊的主題類別
-    root.classList.remove('theme-light', 'theme-dark');
+      // 移除舊的主題類別
+      if (root) {
+        root.classList.remove('theme-light', 'theme-dark', 'theme-minimal');
+      }
 
-    let actualTheme = theme;
-    
-    if (theme === 'auto') {
-      // 自動檢測系統主題
-      actualTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches 
-        ? 'dark' 
-        : 'light';
-    }
+      let actualTheme = theme;
+      
+      if (theme === 'auto') {
+        // 自動檢測系統主題
+        actualTheme = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches 
+          ? 'dark' 
+          : 'light';
+      }
 
-    // 應用新主題
-    root.classList.add(`theme-${actualTheme}`);
-    root.setAttribute('data-theme', actualTheme);
+      // 應用新主題
+      if (root) {
+        root.classList.add(`theme-${actualTheme}`);
+        root.setAttribute('data-theme', actualTheme);
+      }
 
-    // 更新主題 CSS 檔案
-    if (themeLink) {
-      themeLink.href = `styles/themes/${theme}.css`;
-    }
+      // 更新主題 CSS 檔案
+      if (themeLink) {
+        themeLink.href = `styles/themes/${theme}.css`;
+      }
 
-    // 儲存主題選擇
-    this.state.theme = theme;
-    localStorage.setItem('app-theme', theme);
+      // 儲存主題選擇
+      this.state.theme = theme;
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('app-theme', theme);
+      }
 
-    // 觸發主題變更事件
-    this.emit(EVENTS.UI.THEME_CHANGED, { theme, actualTheme });
+      // 觸發主題變更事件
+      this.emit(EVENTS.UI.THEME_CHANGED, { theme, actualTheme });
 
-    // 添加轉場動畫類別
-    if (this.state.isAnimationEnabled) {
-      root.classList.add('theme-transitioning');
-      setTimeout(() => {
-        root.classList.remove('theme-transitioning');
-      }, 300);
+      // 添加轉場動畫類別
+      if (this.state.isAnimationEnabled && root) {
+        root.classList.add('theme-transitioning');
+        setTimeout(() => {
+          if (root) {
+            root.classList.remove('theme-transitioning');
+          }
+        }, 300);
+      }
+    } catch (error) {
+      console.warn('無法應用主題:', error.message);
+      // 確保 state 至少有基本值
+      this.state.theme = theme || 'light';
     }
   }
 
@@ -230,51 +290,67 @@ class UIManager {
    * 初始化響應式系統
    */
   initializeResponsiveSystem() {
-    // 建立 ResizeObserver 監聽視窗大小變更
-    if (window.ResizeObserver) {
-      const resizeObserver = new ResizeObserver(
-        PerformanceUtils.debounce(() => {
-          this.updateBreakpoint();
-          this.handleResponsiveLayout();
-        }, PERFORMANCE_CONFIG.DEBOUNCE_DELAYS.WINDOW_RESIZE)
-      );
+    try {
+      // 建立 ResizeObserver 監聽視窗大小變更
+      if (typeof window !== 'undefined' && window.ResizeObserver) {
+        const resizeObserver = new ResizeObserver(
+          PerformanceUtils.debounce(() => {
+            this.updateBreakpoint();
+            this.handleResponsiveLayout();
+          }, PERFORMANCE_CONFIG.DEBOUNCE_DELAYS.WINDOW_RESIZE)
+        );
 
-      resizeObserver.observe(document.body);
-      this.observers.set('resize', resizeObserver);
+        if (typeof document !== 'undefined' && document.body) {
+          resizeObserver.observe(document.body);
+          this.observers.set('resize', resizeObserver);
+        }
+      }
+
+      // 初始化響應式佈局
+      this.handleResponsiveLayout();
+    } catch (error) {
+      console.warn('無法初始化響應式系統:', error.message);
+      // 設定預設斷點
+      this.state.currentBreakpoint = 'desktop';
     }
-
-    // 初始化響應式佈局
-    this.handleResponsiveLayout();
   }
 
   /**
    * 更新當前斷點
    */
   updateBreakpoint() {
-    const width = window.innerWidth;
-    let newBreakpoint;
+    try {
+      const width = typeof window !== 'undefined' ? window.innerWidth : 1024;
+      let newBreakpoint;
 
-    if (width < this.breakpoints.mobile) {
-      newBreakpoint = 'mobile';
-    } else if (width < this.breakpoints.tablet) {
-      newBreakpoint = 'tablet';
-    } else {
-      newBreakpoint = 'desktop';
-    }
+      if (width < this.breakpoints.mobile) {
+        newBreakpoint = 'mobile';
+      } else if (width < this.breakpoints.tablet) {
+        newBreakpoint = 'tablet';
+      } else {
+        newBreakpoint = 'desktop';
+      }
 
-    if (newBreakpoint !== this.state.currentBreakpoint) {
-      const oldBreakpoint = this.state.currentBreakpoint;
-      this.state.currentBreakpoint = newBreakpoint;
-      
-      // 更新 body 類別
-      document.body.classList.remove(`breakpoint-${oldBreakpoint}`);
-      document.body.classList.add(`breakpoint-${newBreakpoint}`);
+      if (newBreakpoint !== this.state.currentBreakpoint) {
+        const oldBreakpoint = this.state.currentBreakpoint;
+        this.state.currentBreakpoint = newBreakpoint;
+        
+        // 更新 body 類別
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.classList.remove(`breakpoint-${oldBreakpoint}`);
+          document.body.classList.add(`breakpoint-${newBreakpoint}`);
+        }
 
-      // 觸發斷點變更事件
-      this.emit(EVENTS.UI.BREAKPOINT_CHANGED, { 
-        oldBreakpoint, 
-        newBreakpoint 
-      });
+        // 觸發斷點變更事件
+        this.emit(EVENTS.UI.BREAKPOINT_CHANGED, { 
+          oldBreakpoint, 
+          newBreakpoint 
+        });
+      }
+    } catch (error) {
+      console.warn('無法更新斷點:', error.message);
+      // 設定預設斷點
+      this.state.currentBreakpoint = 'desktop';
     }
   }
 
@@ -342,35 +418,45 @@ class UIManager {
    * 初始化動畫系統
    */
   initializeAnimationSystem() {
-    if (!this.state.isAnimationEnabled) {
-      document.body.classList.add('reduced-motion');
-      return;
-    }
-
-    // 設定 Intersection Observer 用於入場動畫
-    const animationObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            this.triggerElementAnimation(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
+    try {
+      if (!this.state.isAnimationEnabled) {
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.classList.add('reduced-motion');
+        }
+        return;
       }
-    );
 
-    // 觀察所有動畫元素
-    const animatedElements = this.elements.get('animatedElements');
-    if (animatedElements) {
-      animatedElements.forEach(el => {
-        animationObserver.observe(el);
-      });
+      // 設定 Intersection Observer 用於入場動畫
+      if (typeof IntersectionObserver !== 'undefined') {
+        const animationObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                this.triggerElementAnimation(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+          }
+        );
+
+        // 觀察所有動畫元素
+        const animatedElements = this.elements.get('animatedElements');
+        if (animatedElements && animatedElements.length > 0) {
+          animatedElements.forEach(el => {
+            animationObserver.observe(el);
+          });
+        }
+
+        this.observers.set('animation', animationObserver);
+      }
+    } catch (error) {
+      console.warn('無法初始化動畫系統:', error.message);
+      // 在測試環境中優雅降級
+      this.state.isAnimationEnabled = false;
     }
-
-    this.observers.set('animation', animationObserver);
   }
 
   /**
@@ -497,26 +583,32 @@ class UIManager {
    * 設定事件監聽器
    */
   setupEventListeners() {
-    // 鍵盤快捷鍵
-    document.addEventListener('keydown', (e) => {
-      this.handleKeyboardShortcuts(e);
-    });
+    try {
+      // 鍵盤快捷鍵
+      if (typeof document !== 'undefined') {
+        document.addEventListener('keydown', (e) => {
+          this.handleKeyboardShortcuts(e);
+        });
+      }
 
-    // 主題媒體查詢監聽器
-    if (window.matchMedia) {
-      const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      darkModeQuery.addEventListener('change', () => {
-        if (this.state.theme === 'auto') {
-          this.applyTheme('auto');
-        }
-      });
+      // 主題媒體查詢監聽器
+      if (typeof window !== 'undefined' && window.matchMedia) {
+        const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        darkModeQuery.addEventListener('change', () => {
+          if (this.state.theme === 'auto') {
+            this.applyTheme('auto');
+          }
+        });
 
-      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      reducedMotionQuery.addEventListener('change', (e) => {
-        this.animations.reducedMotion = e.matches;
-        this.state.isAnimationEnabled = !e.matches;
-        this.toggleAnimations();
-      });
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        reducedMotionQuery.addEventListener('change', (e) => {
+          this.animations.reducedMotion = e.matches;
+          this.state.isAnimationEnabled = !e.matches;
+          this.toggleAnimations();
+        });
+      }
+    } catch (error) {
+      console.warn('無法設定事件監聽器:', error.message);
     }
   }
 
@@ -583,7 +675,7 @@ class UIManager {
    * 切換主題
    */
   toggleTheme() {
-    const themes = ['light', 'dark', 'auto'];
+    const themes = THEME_CONFIG.THEMES;
     const currentIndex = themes.indexOf(this.state.theme);
     const nextIndex = (currentIndex + 1) % themes.length;
     const nextTheme = themes[nextIndex];
@@ -727,9 +819,56 @@ class UIManager {
    * @param {string} eventName - 事件名稱
    * @param {Object} data - 事件資料
    */
+  /**
+   * 註冊事件監聽器
+   * @param {string} eventName - 事件名稱
+   * @param {Function} handler - 事件處理器
+   */
+  on(eventName, handler) {
+    if (!this.eventListeners.has(eventName)) {
+      this.eventListeners.set(eventName, []);
+    }
+    this.eventListeners.get(eventName).push(handler);
+  }
+
+  /**
+   * 移除事件監聽器
+   * @param {string} eventName - 事件名稱
+   * @param {Function} handler - 事件處理器
+   */
+  off(eventName, handler) {
+    const handlers = this.eventListeners.get(eventName);
+    if (handlers) {
+      const index = handlers.indexOf(handler);
+      if (index > -1) {
+        handlers.splice(index, 1);
+      }
+    }
+  }
+
+  /**
+   * 觸發事件
+   * @param {string} eventName - 事件名稱
+   * @param {Object} data - 事件資料
+   */
   emit(eventName, data = {}) {
-    const event = new CustomEvent(eventName, { detail: data });
-    document.dispatchEvent(event);
+    // 觸發內部事件監聽器
+    const handlers = this.eventListeners.get(eventName);
+    if (handlers) {
+      handlers.forEach(handler => {
+        try {
+          handler(data);
+        } catch (error) {
+          console.error('UI事件處理器錯誤:', error);
+        }
+      });
+    }
+
+    // 同時觸發 DOM 事件
+    if (typeof document !== 'undefined') {
+      const event = new CustomEvent(eventName, { detail: data });
+      document.dispatchEvent(event);
+    }
   }
 
   /**
@@ -770,6 +909,70 @@ class UIManager {
    */
   isAnimationEnabled() {
     return this.state.isAnimationEnabled;
+  }
+
+  /**
+   * 添加筆記到 UI
+   */
+  addNote(note) {
+    // TODO: 實作 UI 筆記添加邏輯
+    console.log('UIManager: 添加筆記', note.title);
+  }
+
+  /**
+   * 更新 UI 中的筆記
+   */
+  updateNote(note) {
+    // TODO: 實作 UI 筆記更新邏輯
+    console.log('UIManager: 更新筆記', note.title);
+  }
+
+  /**
+   * 從 UI 移除筆記
+   */
+  removeNote(noteId) {
+    // TODO: 實作 UI 筆記移除邏輯
+    console.log('UIManager: 移除筆記', noteId);
+  }
+
+  /**
+   * 顯示設定面板
+   */
+  showSettingsPanel() {
+    // TODO: 實作設定面板顯示邏輯
+    console.log('UIManager: 顯示設定面板');
+  }
+
+  /**
+   * 更新設定
+   */
+  updateSettings(settings) {
+    // TODO: 實作設定更新邏輯
+    console.log('UIManager: 更新設定', settings);
+  }
+
+  /**
+   * 關閉所有面板
+   */
+  closeAllPanels() {
+    // TODO: 實作關閉所有面板邏輯
+    console.log('UIManager: 關閉所有面板');
+  }
+
+  /**
+   * 顯示錯誤訊息
+   */
+  showErrorMessage(title, message) {
+    // TODO: 實作錯誤訊息顯示邏輯
+    console.log('UIManager: 顯示錯誤訊息', title, message);
+  }
+
+  /**
+   * 恢復狀態
+   */
+  restoreState(state) {
+    // TODO: 實作狀態恢復邏輯
+    console.log('UIManager: 恢復狀態', state);
   }
 
   /**

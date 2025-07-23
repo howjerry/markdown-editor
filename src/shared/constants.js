@@ -160,7 +160,7 @@ const MARKDOWN_CONFIG = {
 // 主題設定常數
 const THEME_CONFIG = {
   // 可用主題
-  THEMES: ['light', 'dark', 'auto'],
+  THEMES: ['light', 'dark', 'auto', 'minimal'],
   
   // 預設主題
   DEFAULT_THEME: 'auto',
