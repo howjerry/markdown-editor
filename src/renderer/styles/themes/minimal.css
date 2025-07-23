@@ -1608,12 +1608,336 @@ git_commit_hook: Completed
     /* 保留焦點狀態的即時反饋 */
     transition: box-shadow 0ms, outline 0ms !important;
   }
+  
+  [data-theme="minimal"] .notification {
+    animation: none;
+    transition: opacity var(--transition-base);
+  }
+  
+  [data-theme="minimal"] .notification.show {
+    opacity: 1;
+  }
+  
+  [data-theme="minimal"] .notification.hide {
+    opacity: 0;
+  }
 }
 
 /* 高對比度模式 */
 @media (prefers-contrast: high) {
   [data-theme="minimal"] {
     /* 高對比度調整 */
+  }
+  
+  [data-theme="minimal"] .notification {
+    border-width: 3px;
+  }
+  
+  [data-theme="minimal"] .notification.success,
+  [data-theme="minimal"] .notification.error,
+  [data-theme="minimal"] .notification.warning,
+  [data-theme="minimal"] .notification.info {
+    border-left-width: 6px;
+  }
+}
+
+/* ============================================================================
+   通知系統極簡樣式
+   ============================================================================ */
+
+/* 通知容器 - 極簡定位 */
+[data-theme="minimal"] .notification-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  pointer-events: none;
+  max-width: 400px;
+}
+
+/* 通知主體 - 極簡設計 */
+[data-theme="minimal"] .notification {
+  background-color: var(--color-background);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  padding: 24px;
+  box-shadow: none;
+  max-width: none;
+  min-width: 320px;
+  pointer-events: auto;
+  transform: translateX(calc(100% + 24px));
+  transition: transform var(--transition-slow) var(--ease-minimal-out),
+              opacity var(--transition-slow) var(--ease-minimal-out);
+  opacity: 0;
+  font-family: var(--font-mono);
+  position: relative;
+}
+
+/* 通知顯示狀態 */
+[data-theme="minimal"] .notification.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* 通知隱藏狀態 */
+[data-theme="minimal"] .notification.hide {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+}
+
+/* 通知標頭 - 極簡排版 */
+[data-theme="minimal"] .notification-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 16px;
+}
+
+/* 通知標題 - 等寬字體 */
+[data-theme="minimal"] .notification-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-text-primary);
+  margin: 0;
+  font-family: var(--font-mono);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* 關閉按鈕 - 極簡設計 */
+[data-theme="minimal"] .notification-close {
+  background: none;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 0;
+  transition: all var(--transition-base) var(--ease-minimal);
+  font-size: 18px;
+  line-height: 1;
+  min-width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+[data-theme="minimal"] .notification-close:hover {
+  background-color: var(--color-hover);
+  color: var(--color-text-primary);
+  transform: scale(1.1);
+}
+
+[data-theme="minimal"] .notification-close:active {
+  transform: scale(0.95);
+}
+
+/* 通知內容 - 清晰可讀 */
+[data-theme="minimal"] .notification-message {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+
+/* 通知類型 - 灰階語義指示 */
+[data-theme="minimal"] .notification.success {
+  border-left: 4px solid var(--color-text-primary);
+}
+
+[data-theme="minimal"] .notification.success::before {
+  content: "✓";
+  position: absolute;
+  left: -2px;
+  top: 8px;
+  width: 4px;
+  height: 20px;
+  background: var(--color-text-primary);
+  font-size: 12px;
+  color: var(--color-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+[data-theme="minimal"] .notification.error {
+  border-left: 4px solid var(--color-text-primary);
+}
+
+[data-theme="minimal"] .notification.error::before {
+  content: "✕";
+  position: absolute;
+  left: -2px;
+  top: 8px;
+  width: 4px;
+  height: 20px;
+  background: var(--color-text-primary);
+  font-size: 12px;
+  color: var(--color-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+[data-theme="minimal"] .notification.warning {
+  border-left: 4px solid var(--color-text-secondary);
+}
+
+[data-theme="minimal"] .notification.warning::before {
+  content: "!";
+  position: absolute;
+  left: -2px;
+  top: 8px;
+  width: 4px;
+  height: 20px;
+  background: var(--color-text-secondary);
+  font-size: 12px;
+  color: var(--color-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+[data-theme="minimal"] .notification.info {
+  border-left: 4px solid var(--color-text-tertiary);
+}
+
+[data-theme="minimal"] .notification.info::before {
+  content: "i";
+  position: absolute;
+  left: -2px;
+  top: 8px;
+  width: 4px;
+  height: 20px;
+  background: var(--color-text-tertiary);
+  font-size: 12px;
+  color: var(--color-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-style: italic;
+}
+
+/* 通知動畫 - 進階效果 */
+[data-theme="minimal"] .notification {
+  animation: notification-slide-in var(--transition-slow) var(--ease-minimal-out);
+  animation-fill-mode: both;
+}
+
+[data-theme="minimal"] .notification.hide {
+  animation: notification-slide-out var(--transition-base) var(--ease-minimal-in);
+  animation-fill-mode: both;
+}
+
+/* 堆疊通知效果 */
+[data-theme="minimal"] .notification:nth-child(1) { z-index: 100; }
+[data-theme="minimal"] .notification:nth-child(2) { z-index: 99; transform: translateX(8px) translateY(-4px); }
+[data-theme="minimal"] .notification:nth-child(3) { z-index: 98; transform: translateX(16px) translateY(-8px); }
+[data-theme="minimal"] .notification:nth-child(4) { z-index: 97; transform: translateX(24px) translateY(-12px); }
+
+[data-theme="minimal"] .notification.show:nth-child(1) { transform: translateX(0); }
+[data-theme="minimal"] .notification.show:nth-child(2) { transform: translateX(0) translateY(-4px); }
+[data-theme="minimal"] .notification.show:nth-child(3) { transform: translateX(0) translateY(-8px); }
+[data-theme="minimal"] .notification.show:nth-child(4) { transform: translateX(0) translateY(-12px); }
+
+/* 通知進度條 - 極簡指示器 */
+[data-theme="minimal"] .notification.has-progress::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-text-primary);
+  animation: notification-progress 5s linear;
+  width: 100%;
+  transform-origin: left;
+}
+
+/* 行動裝置適配 */
+@media (max-width: 767px) {
+  [data-theme="minimal"] .notification-container {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+  
+  [data-theme="minimal"] .notification {
+    max-width: none;
+    min-width: auto;
+    padding: 20px;
+    transform: translateY(-100%);
+  }
+  
+  [data-theme="minimal"] .notification.show {
+    transform: translateY(0);
+  }
+  
+  [data-theme="minimal"] .notification.hide {
+    transform: translateY(-100%);
+  }
+  
+  [data-theme="minimal"] .notification:nth-child(n) {
+    transform: translateY(-100%);
+  }
+  
+  [data-theme="minimal"] .notification.show:nth-child(n) {
+    transform: translateY(0);
+  }
+}
+
+/* 平板裝置適配 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-theme="minimal"] .notification-container {
+    max-width: 360px;
+  }
+  
+  [data-theme="minimal"] .notification {
+    min-width: 300px;
+  }
+}
+
+/* 通知動畫關鍵影格 */
+@keyframes notification-slide-in {
+  0% {
+    transform: translateX(calc(100% + 24px));
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes notification-slide-out {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100% + 24px));
+    opacity: 0;
+  }
+}
+
+@keyframes notification-progress {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
   }
 }
 
@@ -1624,5 +1948,9 @@ git_commit_hook: Completed
 @media print {
   [data-theme="minimal"] {
     /* 列印優化樣式 */
+  }
+  
+  [data-theme="minimal"] .notification-container {
+    display: none;
   }
 }
