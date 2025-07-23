@@ -1,6 +1,6 @@
 ---
 status: Completed
-next_task: 2.2 實作極簡主題的間距系統變數
+next_task: 2.3 實作極簡主題的動畫系統變數
 documentation_status: Completed
 documentation_next_task: 無
 testing_hook: Completed
@@ -103,7 +103,60 @@ git_commit_hook: Pending
   --color-scrollbar-thumb: #cccccc;
   --color-scrollbar-thumb-hover: #999999;
   
-  /* 準備間距系統變數 - 將在任務 2.2 中實作 */
+  /* ===========================
+     間距系統變數
+     =========================== */
+  
+  /* 基礎間距單位 - 8px 系統 */
+  --spacing-base: 8px;
+  
+  /* 內容間距變數 */
+  --content-padding-xs: calc(var(--spacing-base) * 1);    /* 8px */
+  --content-padding-sm: calc(var(--spacing-base) * 2);    /* 16px */
+  --content-padding-md: calc(var(--spacing-base) * 3);    /* 24px */
+  --content-padding-lg: calc(var(--spacing-base) * 4);    /* 32px */
+  --content-padding-xl: calc(var(--spacing-base) * 6);    /* 48px */
+  --content-padding-2xl: calc(var(--spacing-base) * 8);   /* 64px */
+  
+  /* 區塊間距變數 */
+  --section-gap-xs: calc(var(--spacing-base) * 2);        /* 16px */
+  --section-gap-sm: calc(var(--spacing-base) * 3);        /* 24px */
+  --section-gap-md: calc(var(--spacing-base) * 4);        /* 32px */
+  --section-gap-lg: calc(var(--spacing-base) * 6);        /* 48px */
+  --section-gap-xl: calc(var(--spacing-base) * 8);        /* 64px */
+  --section-gap-2xl: calc(var(--spacing-base) * 12);      /* 96px */
+  
+  /* 編輯器特定間距 */
+  --editor-content-padding: var(--content-padding-xl);    /* 48px */
+  --editor-line-height: 1.8;                              /* 舒適閱讀行高 */
+  --editor-paragraph-spacing: calc(var(--spacing-base) * 3); /* 24px */
+  --editor-block-spacing: calc(var(--spacing-base) * 4);     /* 32px */
+  --editor-heading-spacing: calc(var(--spacing-base) * 6);   /* 48px */
+  
+  /* 側邊欄間距 */
+  --sidebar-padding: var(--content-padding-md);           /* 24px */
+  --sidebar-item-spacing: calc(var(--spacing-base) * 1);  /* 8px */
+  --sidebar-section-spacing: var(--section-gap-sm);       /* 24px */
+  
+  /* 工具列間距 */
+  --toolbar-padding: var(--content-padding-sm);           /* 16px */
+  --toolbar-button-spacing: calc(var(--spacing-base) * 1); /* 8px */
+  --toolbar-group-spacing: var(--section-gap-xs);         /* 16px */
+  
+  /* 表單元素間距 */
+  --form-element-spacing: var(--section-gap-xs);          /* 16px */
+  --form-label-spacing: calc(var(--spacing-base) * 1);    /* 8px */
+  --form-group-spacing: var(--section-gap-sm);            /* 24px */
+  
+  /* 清單元素間距 */
+  --list-item-spacing: calc(var(--spacing-base) * 2);     /* 16px */
+  --list-nested-indent: var(--content-padding-md);        /* 24px */
+  
+  /* 容器間距 */
+  --container-padding-sm: var(--content-padding-md);      /* 24px */
+  --container-padding-md: var(--content-padding-lg);      /* 32px */
+  --container-padding-lg: var(--content-padding-xl);      /* 48px */
+  --container-max-width: 1200px;                          /* 內容最大寬度 */
   
   /* 準備動畫系統變數 - 將在任務 2.3 中實作 */
 }
