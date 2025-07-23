@@ -1,6 +1,21 @@
 /**
+ * ---
+ * status: Completed
+ * next_task: 3.2 實作側邊欄 hover 展開效果
+ * documentation_status: Completed
+ * documentation_next_task: 無
+ * testing_hook: Completed
+ * git_commit_hook: Pending
+ * ---
+ * 
  * AppShell 組件樣式
  * 提供應用程式主框架的視覺設計和佈局
+ * 
+ * 極簡主題特色：
+ * - 隱藏頂部導覽列，最大化內容空間
+ * - Grid 佈局（sidebar-collapsed 和 main 區域）
+ * - 設定最大內容寬度（1200px）和置中對齊
+ * - 響應式設計支援不同螢幕尺寸
  */
 
 /* CSS 變數定義 */
@@ -56,6 +71,28 @@
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* 極簡主題 - AppShell 特定樣式 */
+[data-theme="minimal"] {
+  /* 使用 minimal.css 中定義的變數 */
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  
+  /* 極簡陰影系統 */
+  --shadow-sm: var(--shadow-xs);
+  --shadow-md: var(--shadow-sm);
+  --shadow-lg: var(--shadow-md);
+  
+  /* 極簡動畫系統 */
+  --transition-fast: var(--transition-fast);
+  --transition-normal: var(--transition-base);
+  --transition-slow: var(--transition-slow);
 }
 
 /* 基礎重置 */
@@ -623,5 +660,268 @@ html, body {
   .notification {
     max-width: none;
     min-width: auto;
+  }
+}
+
+/* ============================================================================
+   極簡主題 AppShell 專用樣式
+   ============================================================================ */
+
+[data-theme="minimal"] .app-shell {
+  /* 極簡版面結構 - Grid 佈局優化 */
+  display: grid;
+  height: 100vh;
+  width: 100vw;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition: var(--transition-all);
+}
+
+/* 極簡主題 - 隱藏頂部導覽列 */
+[data-theme="minimal"] .app-header {
+  display: none; /* 完全隱藏標題列 */
+}
+
+/* 極簡主題 - 重新定義網格模板（無 header） */
+[data-theme="minimal"] .app-shell.layout-sidebar-left {
+  grid-template-areas: 
+    "sidebar main"
+    "sidebar footer";
+  grid-template-columns: 60px 1fr; /* 預設為收合狀態 */
+  grid-template-rows: 1fr auto;
+}
+
+[data-theme="minimal"] .app-shell.layout-sidebar-left.sidebar-expanded {
+  grid-template-columns: 280px 1fr; /* hover 展開狀態 */
+}
+
+[data-theme="minimal"] .app-shell.layout-sidebar-left:not(.sidebar-visible) {
+  grid-template-areas: 
+    "main main"
+    "footer footer";
+  grid-template-columns: 1fr;
+}
+
+/* 極簡主題 - 主內容區域 */
+[data-theme="minimal"] .app-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--color-background);
+  position: relative;
+  /* 設定最大內容寬度和置中對齊 */
+  max-width: var(--container-max-width, 1200px);
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 var(--container-padding-lg, 48px);
+}
+
+/* 極簡主題 - 側邊欄樣式 */
+[data-theme="minimal"] .app-sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  position: relative;
+  transition: var(--transition-sidebar);
+  z-index: var(--z-sidebar);
+  width: 60px; /* 預設收合寬度 */
+  min-width: 60px;
+  max-width: 280px;
+  overflow: hidden;
+}
+
+/* 極簡主題 - 側邊欄 hover 展開效果 */
+[data-theme="minimal"] .app-sidebar:hover,
+[data-theme="minimal"] .app-shell.sidebar-expanded .app-sidebar {
+  width: 280px;
+  min-width: 280px;
+}
+
+[data-theme="minimal"] .app-sidebar:hover ~ .app-main,
+[data-theme="minimal"] .app-shell.sidebar-expanded .app-main {
+  /* 當側邊欄展開時，主內容區域需要相應調整 */
+  transition: var(--transition-content);
+}
+
+/* 極簡主題 - 側邊欄內容動畫 */
+[data-theme="minimal"] .sidebar-content {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: var(--transition-content);
+  padding: var(--sidebar-padding);
+}
+
+[data-theme="minimal"] .app-sidebar:hover .sidebar-content,
+[data-theme="minimal"] .app-shell.sidebar-expanded .sidebar-content {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: var(--animation-delay-sm);
+}
+
+/* 極簡主題 - 頁腳樣式 */
+[data-theme="minimal"] .app-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 置中對齊 */
+  padding: var(--form-element-spacing) var(--container-padding-lg);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  min-height: 32px;
+  transition: var(--transition-background);
+}
+
+/* 極簡主題 - 響應式設計增強 */
+
+/* 平板裝置 (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-theme="minimal"] .app-main {
+    padding: 0 var(--container-padding-md, 32px);
+    max-width: none; /* 平板上使用全寬 */
+  }
+  
+  [data-theme="minimal"] .app-sidebar {
+    width: 50px; /* 更窄的收合寬度 */
+    min-width: 50px;
+  }
+  
+  [data-theme="minimal"] .app-sidebar:hover,
+  [data-theme="minimal"] .app-shell.sidebar-expanded .app-sidebar {
+    width: 240px; /* 較小的展開寬度 */
+    min-width: 240px;
+  }
+  
+  [data-theme="minimal"] .app-shell.layout-sidebar-left {
+    grid-template-columns: 50px 1fr;
+  }
+  
+  [data-theme="minimal"] .app-shell.layout-sidebar-left.sidebar-expanded {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+/* 行動裝置 (最大 767px) */
+@media (max-width: 767px) {
+  [data-theme="minimal"] .app-main {
+    padding: 0 var(--container-padding-sm, 24px);
+    max-width: none;
+  }
+  
+  [data-theme="minimal"] .app-shell.layout-sidebar-left {
+    grid-template-areas: 
+      "main"
+      "footer";
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  
+  [data-theme="minimal"] .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 32px; /* 為頁腳留空間 */
+    width: 280px !important;
+    min-width: 280px;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-100%);
+    transition: var(--transition-slide);
+    z-index: calc(var(--z-sidebar) + 10);
+  }
+  
+  [data-theme="minimal"] .app-shell.sidebar-visible .app-sidebar {
+    transform: translateX(0);
+  }
+  
+  [data-theme="minimal"] .sidebar-content {
+    opacity: 1; /* 在行動裝置上始終顯示內容 */
+    transform: translateX(0);
+  }
+  
+  /* 行動裝置背景遮罩 */
+  [data-theme="minimal"] .app-shell.sidebar-visible::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    z-index: var(--z-sidebar);
+    animation: fadeIn var(--transition-fast) var(--ease-minimal);
+  }
+}
+
+/* 極簡主題 - 專注模式增強 */
+[data-theme="minimal"] .app-shell.zen-mode .app-footer {
+  display: none; /* 專注模式下也隱藏頁腳 */
+}
+
+[data-theme="minimal"] .app-shell.zen-mode {
+  grid-template-areas: "main";
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+[data-theme="minimal"] .app-shell.zen-mode .app-main {
+  max-width: var(--max-width-4xl, 896px); /* 專注模式下限制最大寬度以提升閱讀體驗 */
+  padding: 0 var(--editor-content-padding);
+}
+
+/* 極簡主題 - 無障礙設計增強 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="minimal"] .app-shell,
+  [data-theme="minimal"] .app-shell *,
+  [data-theme="minimal"] .app-sidebar,
+  [data-theme="minimal"] .sidebar-content {
+    transition: none !important;
+    animation: none !important;
+  }
+  
+  [data-theme="minimal"] .sidebar-content {
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+  }
+}
+
+/* 極簡主題 - 高對比度模式 */
+@media (prefers-contrast: high) {
+  [data-theme="minimal"] {
+    --color-border: #000000;
+    --color-text: #000000;
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.2);
+    --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* 極簡主題 - 打印樣式優化 */
+@media print {
+  [data-theme="minimal"] .app-shell {
+    display: block !important;
+    grid-template-areas: none !important;
+    max-width: none !important;
+  }
+  
+  [data-theme="minimal"] .app-sidebar,
+  [data-theme="minimal"] .app-footer {
+    display: none !important;
+  }
+  
+  [data-theme="minimal"] .app-main {
+    display: block !important;
+    overflow: visible !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 }
