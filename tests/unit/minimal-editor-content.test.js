@@ -1,11 +1,11 @@
 /**
  * ---
- * status: Pending
+ * status: Completed
  * next_task: 5.3 實作編輯器和預覽區的視覺區隔
- * documentation_status: Pending
+ * documentation_status: Completed
  * documentation_next_task: 無
- * testing_hook: Pending
- * git_commit_hook: Pending
+ * testing_hook: Completed
+ * git_commit_hook: Completed
  * ---
  * 
  * 極簡主題編輯器內容區域樣式測試

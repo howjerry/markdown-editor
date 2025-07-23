@@ -923,6 +923,97 @@
 [data-theme="minimal"] .preview-container {
   border-left: 1px solid var(--color-border);
   background-color: var(--color-background);
+  position: relative;
+  
+  /* 增加細微的陰影效果以增強區隔 */
+  box-shadow: -1px 0 0 0 var(--color-border);
+}
+
+/* 極簡主題分隔線增強 */
+[data-theme="minimal"] .preview-container::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--color-border) 10%,
+    var(--color-border) 90%,
+    transparent 100%
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 側邊預覽模式 (預設) */
+[data-theme="minimal"] .editor-panel[data-preview-mode="side"] .preview-container {
+  border-left: 1px solid var(--color-border);
+  border-top: none;
+  border-bottom: none;
+}
+
+/* 頂部預覽模式 */
+[data-theme="minimal"] .editor-panel[data-preview-mode="top"] .preview-container {
+  border-left: none;
+  border-top: none;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 0 var(--color-border);
+}
+
+[data-theme="minimal"] .editor-panel[data-preview-mode="top"] .preview-container::before {
+  width: 100%;
+  height: 1px;
+  left: 0;
+  top: auto;
+  bottom: 0;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--color-border) 10%,
+    var(--color-border) 90%,
+    transparent 100%
+  );
+}
+
+/* 隱藏預覽模式 */
+[data-theme="minimal"] .editor-panel[data-preview-mode="hidden"] .preview-container {
+  display: none;
+}
+
+/* 編輯器容器視覺增強 */
+[data-theme="minimal"] .editor-container {
+  background-color: var(--color-background);
+  position: relative;
+  
+  /* 添加細微的右邊陰影來增強區隔 */
+  box-shadow: 1px 0 0 0 transparent;
+  transition: box-shadow var(--transition-fast);
+}
+
+/* 當預覽區域顯示時，編輯器容器的陰影 */
+[data-theme="minimal"] .editor-panel:not([data-preview-mode="hidden"]) .editor-container {
+  box-shadow: 1px 0 0 0 var(--color-border);
+}
+
+/* 分隔線拖曳調整區域 (如果有實作) */
+[data-theme="minimal"] .editor-divider {
+  width: 4px;
+  background-color: transparent;
+  cursor: col-resize;
+  position: relative;
+  transition: background-color var(--transition-fast);
+}
+
+[data-theme="minimal"] .editor-divider:hover {
+  background-color: var(--color-border);
+}
+
+[data-theme="minimal"] .editor-divider:active {
+  background-color: var(--color-text);
+  opacity: 0.3;
 }
 
 [data-theme="minimal"] .preview-content {
@@ -1211,5 +1302,96 @@
   
   [data-theme="minimal"] .editor-line-numbers {
     transition: none;
+  }
+}
+
+/* ================ 極簡主題視覺區隔響應式設計 ================ */
+
+/* 平板裝置視覺區隔調整 */
+@media (max-width: 1023px) {
+  /* 頂部預覽模式在平板上更常見 */
+  [data-theme="minimal"] .editor-panel[data-preview-mode="top"] .preview-container {
+    max-height: 45vh; /* 限制預覽區域高度 */
+    border-bottom: 2px solid var(--color-border); /* 加粗邊框 */
+  }
+  
+  /* 側邊預覽模式調整 */
+  [data-theme="minimal"] .editor-panel[data-preview-mode="side"] .preview-container {
+    min-width: 300px; /* 最小寬度確保可讀性 */
+  }
+}
+
+/* 行動裝置視覺區隔調整 */
+@media (max-width: 767px) {
+  /* 行動裝置上強制使用頂部預覽或隱藏 */
+  [data-theme="minimal"] .editor-panel[data-preview-mode="side"] .editor-content-area {
+    flex-direction: column;
+  }
+  
+  [data-theme="minimal"] .editor-panel[data-preview-mode="side"] .preview-container {
+    border-left: none;
+    border-top: 2px solid var(--color-border);
+    max-height: 40vh;
+  }
+  
+  /* 移除漸變效果以節省資源 */
+  [data-theme="minimal"] .preview-container::before {
+    display: none;
+  }
+  
+  /* 移除陰影效果 */
+  [data-theme="minimal"] .preview-container,
+  [data-theme="minimal"] .editor-container {
+    box-shadow: none;
+  }
+}
+
+/* 焦點模式增強 */
+[data-theme="minimal"] .editor-panel.focus-mode .preview-container {
+  opacity: 0.3;
+  transition: opacity var(--transition-slow);
+}
+
+[data-theme="minimal"] .editor-panel.focus-mode .preview-container:hover {
+  opacity: 1;
+}
+
+/* 分隔線視覺層次 */
+[data-theme="minimal"] .editor-content-area {
+  position: relative;
+}
+
+/* 添加視覺引導線 */
+[data-theme="minimal"] .editor-panel[data-preview-mode="side"] .editor-content-area::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background-color: var(--color-border);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  pointer-events: none;
+}
+
+/* 當拖曳分隔線時顯示引導線 */
+[data-theme="minimal"] .editor-panel.resizing .editor-content-area::after {
+  opacity: 0.3;
+}
+
+/* 大螢幕優化 */
+@media (min-width: 1600px) {
+  /* 增加分隔線的互動區域 */
+  [data-theme="minimal"] .editor-divider {
+    width: 8px;
+    margin: 0 -2px; /* 視覺上仍保持細線 */
+  }
+  
+  /* 更細緻的視覺區隔 */
+  [data-theme="minimal"] .preview-container {
+    border-left-width: 1px;
+    border-left-style: solid;
+    border-left-color: var(--color-border);
   }
 }
