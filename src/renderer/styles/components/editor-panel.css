@@ -661,3 +661,277 @@
 .editor-panel[data-preview-mode="hidden"] .preview-container {
   display: none;
 }
+
+/* ================ 極簡主題工具列樣式 ================ */
+
+/* 極簡主題工具列容器 */
+[data-theme="minimal"] .editor-toolbar {
+  background-color: transparent;
+  border-bottom: none;
+  padding: var(--content-padding-sm) var(--content-padding-md);
+  min-height: 44px; /* 最小觸控目標 */
+  
+  /* 效能優化 */
+  contain: layout style;
+  will-change: auto;
+}
+
+/* 極簡主題工具列按鈕基礎樣式 */
+[data-theme="minimal"] .toolbar-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-minimal);
+  background-color: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 400;
+  
+  /* 移除預設樣式 */
+  outline: none;
+  box-shadow: none;
+  
+  /* 極簡動畫設定 */
+  transition: var(--transition-minimal);
+  transform: translateY(0);
+  
+  /* 效能優化 */
+  will-change: transform, color;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* 極簡主題工具列按鈕 hover 效果 */
+[data-theme="minimal"] .toolbar-btn:hover {
+  background-color: transparent;
+  color: var(--color-text);
+  
+  /* 位移動畫 */
+  transform: translateY(-2px);
+  
+  /* 增強視覺效果 */
+  filter: brightness(1.1);
+}
+
+/* 極簡主題工具列按鈕 active 狀態 */
+[data-theme="minimal"] .toolbar-btn:active {
+  background-color: transparent;
+  color: var(--color-text);
+  transform: translateY(0);
+  transition-duration: var(--transition-fast);
+}
+
+/* 極簡主題工具列按鈕選中狀態 */
+[data-theme="minimal"] .toolbar-btn.active {
+  background-color: transparent;
+  color: var(--color-text);
+  
+  /* 選中指示 */
+  position: relative;
+}
+
+[data-theme="minimal"] .toolbar-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background-color: var(--color-text);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+/* 極簡主題工具列按鈕禁用狀態 */
+[data-theme="minimal"] .toolbar-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: translateY(0);
+  filter: none;
+}
+
+[data-theme="minimal"] .toolbar-btn:disabled:hover {
+  transform: translateY(0);
+  filter: none;
+}
+
+/* 極簡主題工具列分隔線 */
+[data-theme="minimal"] .toolbar-separator {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border);
+  opacity: 0.3;
+  margin: 0 var(--content-padding-xs);
+}
+
+/* 極簡主題工具列按鈕特定樣式 */
+[data-theme="minimal"] .toolbar-btn-bold {
+  font-weight: 600;
+}
+
+[data-theme="minimal"] .toolbar-btn-italic {
+  font-style: italic;
+}
+
+[data-theme="minimal"] .toolbar-btn-strikethrough {
+  text-decoration: line-through;
+}
+
+[data-theme="minimal"] .toolbar-btn-heading1,
+[data-theme="minimal"] .toolbar-btn-heading2,
+[data-theme="minimal"] .toolbar-btn-heading3 {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+[data-theme="minimal"] .toolbar-btn-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* 極簡主題工具列響應式設計 */
+@media (max-width: 767px) {
+  [data-theme="minimal"] .editor-toolbar {
+    padding: var(--content-padding-xs) var(--content-padding-sm);
+    min-height: 40px;
+    
+    /* 水平滾動 */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  [data-theme="minimal"] .editor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  [data-theme="minimal"] .toolbar-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  
+  [data-theme="minimal"] .toolbar-separator {
+    display: none;
+  }
+}
+
+/* 極簡主題工具列無障礙設計 */
+[data-theme="minimal"] .toolbar-btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  transform: translateY(0);
+}
+
+/* 極簡主題工具列動畫優化 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="minimal"] .toolbar-btn {
+    transition: none;
+    transform: none;
+  }
+  
+  [data-theme="minimal"] .toolbar-btn:hover {
+    transform: none;
+  }
+}
+
+/* 極簡主題工具列高對比度模式 */
+@media (prefers-contrast: high) {
+  [data-theme="minimal"] .toolbar-btn:hover,
+  [data-theme="minimal"] .toolbar-btn.active {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+}
+
+/* 極簡主題編輯器面板整體調整 */
+[data-theme="minimal"] .editor-panel {
+  background-color: var(--color-background);
+}
+
+/* 極簡主題編輯器內容區域 */
+[data-theme="minimal"] .editor-content-area {
+  background-color: transparent;
+}
+
+/* 極簡主題編輯器容器 */
+[data-theme="minimal"] .editor-container {
+  background-color: var(--color-background);
+}
+
+/* 極簡主題編輯器文字區域優化 */
+[data-theme="minimal"] .editor-textarea {
+  font-size: 18px; /* 較大字體提升可讀性 */
+  line-height: 1.8; /* 較大行高 */
+  color: var(--color-text);
+  background-color: var(--color-background);
+  padding: var(--content-padding-lg);
+  
+  /* 自訂選取樣式 */
+  selection: var(--color-selection);
+}
+
+[data-theme="minimal"] .editor-textarea::selection {
+  background-color: var(--color-text);
+  color: var(--color-background);
+}
+
+/* 極簡主題預覽區域視覺區隔 */
+[data-theme="minimal"] .preview-container {
+  border-left: 1px solid var(--color-border);
+  background-color: var(--color-background);
+}
+
+[data-theme="minimal"] .preview-content {
+  font-size: 18px;
+  line-height: 1.8;
+  padding: var(--content-padding-lg);
+  color: var(--color-text);
+}
+
+/* 極簡主題工具列布局優化 */
+[data-theme="minimal"] .editor-toolbar {
+  /* 確保工具列在極簡主題下保持極簡外觀 */
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 極簡主題狀態列 */
+[data-theme="minimal"] .editor-status-bar {
+  background-color: transparent;
+  border-top: 1px solid var(--color-border);
+  opacity: 0.7;
+  color: var(--color-text-secondary);
+}
+
+/* 極簡主題搜尋列 */
+[data-theme="minimal"] .editor-search-bar {
+  background-color: transparent;
+  border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="minimal"] .editor-search-bar input {
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="minimal"] .editor-search-bar input:focus {
+  border-color: var(--color-text);
+  outline: none;
+}
+
+[data-theme="minimal"] .editor-search-bar button {
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="minimal"] .editor-search-bar button:hover {
+  background-color: transparent;
+  transform: translateY(-1px);
+}
