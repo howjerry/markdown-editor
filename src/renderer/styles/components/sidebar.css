@@ -1,7 +1,7 @@
 /**
  * ---
  * status: Completed
- * next_task: 4.2 實作側邊欄內容的滑入動畫
+ * next_task: 5.1 實作極簡工具列樣式
  * documentation_status: Completed
  * documentation_next_task: 無
  * testing_hook: Completed
@@ -1192,6 +1192,11 @@
     transition: var(--transition-slide);
     z-index: calc(var(--z-sidebar) + 10);
     will-change: transform;
+    
+    /* 觸控優化 */
+    touch-action: pan-y; /* 允許垂直滾動，限制水平滑動 */
+    -webkit-overflow-scrolling: touch; /* iOS 慣性滾動 */
+    overscroll-behavior-x: none; /* 防止水平過度滾動 */
   }
   
   [data-theme="minimal"] .app-shell.sidebar-visible .sidebar-container {
@@ -1231,6 +1236,35 @@
   
   [data-theme="minimal"] .note-preview {
     font-size: 12px;
+  }
+  
+  /* 行動裝置觸控區域優化 */
+  [data-theme="minimal"] .category-item,
+  [data-theme="minimal"] .tag-item,
+  [data-theme="minimal"] .note-item {
+    min-height: 44px; /* WCAG 2.1 最小觸控目標 */
+    display: flex;
+    align-items: center;
+    padding: var(--content-padding-sm);
+    /* 增加觸控回饋 */
+    -webkit-tap-highlight-color: var(--color-hover);
+    tap-highlight-color: var(--color-hover);
+  }
+  
+  /* 搜尋框觸控優化 */
+  [data-theme="minimal"] .search-input {
+    min-height: 44px; /* 足夠的觸控目標 */
+    font-size: 16px; /* iOS 防止縮放 */
+    padding: var(--content-padding-sm);
+  }
+  
+  /* 按鈕觸控優化 */
+  [data-theme="minimal"] .sort-order-btn,
+  [data-theme="minimal"] .clear-search-btn {
+    min-width: 44px;
+    min-height: 44px;
+    -webkit-tap-highlight-color: var(--color-hover);
+    tap-highlight-color: var(--color-hover);
   }
 }
 
