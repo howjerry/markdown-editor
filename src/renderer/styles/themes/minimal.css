@@ -1,10 +1,10 @@
 ---
 status: Completed
-next_task: 1.2 在 UIManager 中新增極簡主題支援
+next_task: 2.2 實作極簡主題的間距系統變數
 documentation_status: Completed
 documentation_next_task: 無
 testing_hook: Completed
-git_commit_hook: Completed
+git_commit_hook: Pending
 ---
 
 /* 
@@ -28,7 +28,80 @@ git_commit_hook: Completed
   /* 主題名稱 */
   --theme-name: "Minimal";
   
-  /* 準備色彩系統變數 - 將在任務 2.1 中實作 */
+  /* ===========================
+     色彩系統變數
+     =========================== */
+  
+  /* 基礎色彩 - 高對比黑白配色 */
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-variant: #fafafa;
+  --color-border: #000000;
+  --color-divider: rgba(0, 0, 0, 0.12);
+  
+  /* 文字色彩層級 */
+  --color-text: #000000;
+  --color-text-primary: #000000;
+  --color-text-secondary: #333333;
+  --color-text-tertiary: #666666;
+  --color-text-disabled: #777777;
+  --color-text-inverse: #ffffff;
+  
+  /* 品牌色彩 - 極簡化處理 */
+  --color-primary: #000000;
+  --color-primary-hover: #333333;
+  --color-primary-active: #666666;
+  --color-primary-light: #f0f0f0;
+  --color-primary-dark: #000000;
+  
+  /* 語義色彩 - 使用灰階替代彩色 */
+  --color-success: #000000;
+  --color-success-light: #f5f5f5;
+  --color-warning: #333333;
+  --color-warning-light: #f8f8f8;
+  --color-error: #000000;
+  --color-error-light: #fafafa;
+  --color-info: #666666;
+  --color-info-light: #f0f0f0;
+  
+  /* 互動狀態色彩 */
+  --color-hover: rgba(0, 0, 0, 0.08);
+  --color-active: rgba(0, 0, 0, 0.16);
+  --color-focus: rgba(0, 0, 0, 0.24);
+  --color-selected: rgba(0, 0, 0, 0.12);
+  --color-disabled: rgba(0, 0, 0, 0.06);
+  
+  /* 陰影 - 極簡化陰影系統 */
+  --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.1);
+  --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 0 rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 0 rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 12px 0 rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 16px 0 rgba(0, 0, 0, 0.1);
+  
+  /* 編輯器特定色彩 */
+  --color-editor-background: #ffffff;
+  --color-editor-text: #000000;
+  --color-editor-cursor: #000000;
+  --color-editor-selection: rgba(0, 0, 0, 0.2);
+  --color-editor-line-number: #999999;
+  --color-editor-active-line: rgba(0, 0, 0, 0.04);
+  
+  /* 程式碼高亮色彩 - 單色系統 */
+  --color-syntax-keyword: #000000;
+  --color-syntax-string: #333333;
+  --color-syntax-number: #333333;
+  --color-syntax-comment: #999999;
+  --color-syntax-function: #000000;
+  --color-syntax-variable: #333333;
+  --color-syntax-operator: #000000;
+  --color-syntax-tag: #000000;
+  --color-syntax-attribute: #333333;
+  
+  /* 捲軸色彩 */
+  --color-scrollbar-track: #ffffff;
+  --color-scrollbar-thumb: #cccccc;
+  --color-scrollbar-thumb-hover: #999999;
   
   /* 準備間距系統變數 - 將在任務 2.2 中實作 */
   
