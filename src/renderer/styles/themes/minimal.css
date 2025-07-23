@@ -1158,7 +1158,389 @@ git_commit_hook: Completed
   margin-top: var(--section-gap-lg);
 }
 
-/* 其他組件優化 - 將在任務 8.x 中實作 */
+/* ===========================
+   其他組件優化 - 搜尋介面
+   =========================== */
+
+/* 搜尋容器 */
+[data-theme="minimal"] .search-container {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--content-padding-md);
+  
+  /* 動畫出現效果 */
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all var(--transition-base) var(--ease-minimal-out);
+}
+
+/* 搜尋容器顯示狀態 */
+[data-theme="minimal"] .search-container.show,
+[data-theme="minimal"] .search-container.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 極簡搜尋框 */
+[data-theme="minimal"] .search-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--content-padding-lg) 0 var(--content-padding-md);
+  
+  /* 極簡樣式 */
+  background: var(--color-background);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  
+  /* 字體設定 */
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--color-text);
+  font-family: inherit;
+  
+  /* 過渡效果 */
+  transition: all var(--transition-base) var(--ease-minimal);
+  
+  /* 移除預設樣式 */
+  outline: none;
+  box-shadow: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* 搜尋框 placeholder */
+[data-theme="minimal"] .search-input::placeholder {
+  color: var(--color-text-tertiary);
+  opacity: 0.6;
+  font-weight: 300;
+}
+
+/* 搜尋框焦點狀態 */
+[data-theme="minimal"] .search-input:focus {
+  border-color: var(--color-text);
+  background: var(--color-surface);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* 搜尋框有內容時 */
+[data-theme="minimal"] .search-input:not(:placeholder-shown) {
+  border-color: var(--color-text-secondary);
+  background: var(--color-surface);
+}
+
+/* 搜尋圖示 */
+[data-theme="minimal"] .search-icon {
+  position: absolute;
+  right: var(--content-padding-md);
+  top: 50%;
+  transform: translateY(-50%);
+  
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-tertiary);
+  
+  transition: all var(--transition-fast) var(--ease-minimal);
+  pointer-events: none;
+}
+
+/* 搜尋框焦點時的圖示 */
+[data-theme="minimal"] .search-input:focus + .search-icon {
+  color: var(--color-text);
+  transform: translateY(-50%) scale(1.1);
+}
+
+/* 清除按鈕 */
+[data-theme="minimal"] .search-clear {
+  position: absolute;
+  right: 50px;
+  top: 50%;
+  transform: translateY(-50%);
+  
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  color: var(--color-text-tertiary);
+  
+  cursor: pointer;
+  opacity: 0;
+  transition: all var(--transition-fast) var(--ease-minimal);
+}
+
+/* 有內容時顯示清除按鈕 */
+[data-theme="minimal"] .search-input:not(:placeholder-shown) ~ .search-clear {
+  opacity: 1;
+}
+
+/* 清除按鈕 hover */
+[data-theme="minimal"] .search-clear:hover {
+  color: var(--color-text);
+  transform: translateY(-50%) scale(1.2);
+}
+
+/* 搜尋結果容器 */
+[data-theme="minimal"] .search-results {
+  margin-top: var(--content-padding-md);
+  max-height: 0;
+  overflow: hidden;
+  
+  transition: max-height var(--transition-base) var(--ease-minimal);
+}
+
+/* 搜尋結果顯示狀態 */
+[data-theme="minimal"] .search-results.show {
+  max-height: 400px;
+}
+
+/* 搜尋結果項目 */
+[data-theme="minimal"] .search-result-item {
+  padding: var(--content-padding-sm) var(--content-padding-md);
+  border-bottom: 1px solid var(--color-divider);
+  
+  transition: all var(--transition-fast) var(--ease-minimal);
+  cursor: pointer;
+}
+
+/* 搜尋結果項目 hover */
+[data-theme="minimal"] .search-result-item:hover {
+  background: var(--color-surface-variant);
+  transform: translateX(4px);
+}
+
+/* 搜尋結果標題 */
+[data-theme="minimal"] .search-result-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-text);
+  margin-bottom: 4px;
+  
+  /* 高亮匹配文字 */
+  mark {
+    background: var(--color-text);
+    color: var(--color-background);
+    padding: 1px 3px;
+    font-weight: 500;
+  }
+}
+
+/* 搜尋結果摘要 */
+[data-theme="minimal"] .search-result-snippet {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  
+  /* 高亮匹配文字 */
+  mark {
+    background: var(--color-text-tertiary);
+    color: var(--color-background);
+    padding: 1px 2px;
+  }
+}
+
+/* 空狀態容器 */
+[data-theme="minimal"] .search-empty-state {
+  text-align: center;
+  padding: var(--content-padding-xl) var(--content-padding-md);
+  color: var(--color-text-tertiary);
+}
+
+/* 空狀態圖示 */
+[data-theme="minimal"] .search-empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--content-padding-md);
+  opacity: 0.3;
+}
+
+/* 空狀態標題 */
+[data-theme="minimal"] .search-empty-title {
+  font-size: 18px;
+  font-weight: 300;
+  margin-bottom: var(--content-padding-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 空狀態描述 */
+[data-theme="minimal"] .search-empty-description {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  line-height: 1.5;
+}
+
+/* 搜尋建議 */
+[data-theme="minimal"] .search-suggestions {
+  margin-top: var(--content-padding-sm);
+  padding: var(--content-padding-sm) 0;
+  border-top: 1px solid var(--color-divider);
+}
+
+/* 搜尋建議標題 */
+[data-theme="minimal"] .search-suggestions-title {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--content-padding-xs);
+}
+
+/* 搜尋建議項目 */
+[data-theme="minimal"] .search-suggestion {
+  display: inline-block;
+  padding: 4px var(--content-padding-xs);
+  margin-right: var(--content-padding-xs);
+  margin-bottom: 4px;
+  
+  background: var(--color-surface-variant);
+  border: 1px solid var(--color-divider);
+  color: var(--color-text-secondary);
+  
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--ease-minimal);
+}
+
+/* 搜尋建議項目 hover */
+[data-theme="minimal"] .search-suggestion:hover {
+  background: var(--color-text);
+  color: var(--color-background);
+  transform: translateY(-1px);
+}
+
+/* 搜尋統計 */
+[data-theme="minimal"] .search-stats {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--content-padding-sm);
+  text-align: right;
+}
+
+/* 載入狀態 */
+[data-theme="minimal"] .search-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--content-padding-lg);
+  color: var(--color-text-tertiary);
+}
+
+/* 載入動畫 */
+[data-theme="minimal"] .search-loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-divider);
+  border-top: 2px solid var(--color-text-tertiary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: var(--content-padding-xs);
+}
+
+/* 搜尋快捷鍵提示 */
+[data-theme="minimal"] .search-shortcut-hint {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  opacity: 0.6;
+  padding: 2px 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: 3px;
+  
+  transition: opacity var(--transition-fast) var(--ease-minimal);
+}
+
+/* 搜尋框焦點時隱藏快捷鍵提示 */
+[data-theme="minimal"] .search-input:focus ~ .search-shortcut-hint {
+  opacity: 0;
+}
+
+/* 全屏搜尋模式 */
+[data-theme="minimal"] .search-fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-background);
+  z-index: 1000;
+  
+  display: flex;
+  flex-direction: column;
+  padding: var(--content-padding-xl);
+  
+  /* 進入動畫 */
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all var(--transition-base) var(--ease-minimal-out);
+}
+
+[data-theme="minimal"] .search-fullscreen.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 全屏搜尋關閉按鈕 */
+[data-theme="minimal"] .search-fullscreen-close {
+  position: absolute;
+  top: var(--content-padding-md);
+  right: var(--content-padding-md);
+  
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  
+  transition: all var(--transition-fast) var(--ease-minimal);
+}
+
+[data-theme="minimal"] .search-fullscreen-close:hover {
+  color: var(--color-text);
+  transform: scale(1.1);
+}
+
+/* 響應式調整 */
+@media (max-width: 767px) {
+  [data-theme="minimal"] .search-container {
+    padding: var(--content-padding-sm);
+  }
+  
+  [data-theme="minimal"] .search-input {
+    height: 48px;
+    font-size: 16px;
+  }
+  
+  [data-theme="minimal"] .search-results {
+    max-height: 300px;
+  }
+  
+  [data-theme="minimal"] .search-shortcut-hint {
+    display: none;
+  }
+}
+
+/* 減少動畫模式 */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="minimal"] .search-container,
+  [data-theme="minimal"] .search-input,
+  [data-theme="minimal"] .search-results,
+  [data-theme="minimal"] .search-result-item,
+  [data-theme="minimal"] .search-suggestion,
+  [data-theme="minimal"] .search-fullscreen {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+  
+  [data-theme="minimal"] .search-loading-spinner {
+    animation: none !important;
+  }
+}
 
 /* ===========================
    響應式設計
