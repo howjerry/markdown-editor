@@ -1,6 +1,6 @@
 ---
 status: Completed
-next_task: 2.3 實作極簡主題的動畫系統變數
+next_task: 3.1 實作 AppShell 的極簡版面結構
 documentation_status: Completed
 documentation_next_task: 無
 testing_hook: Completed
@@ -158,7 +158,161 @@ git_commit_hook: Pending
   --container-padding-lg: var(--content-padding-xl);      /* 48px */
   --container-max-width: 1200px;                          /* 內容最大寬度 */
   
-  /* 準備動畫系統變數 - 將在任務 2.3 中實作 */
+  /* ===========================
+     動畫系統變數
+     =========================== */
+  
+  /* 過渡時間變數 - 極簡主題偏好較長的過渡時間創造優雅效果 */
+  --transition-base: 300ms;                          /* 基礎過渡時間 */
+  --transition-fast: 200ms;                          /* 快速過渡 */
+  --transition-slow: 500ms;                          /* 慢速過渡 */
+  --transition-slower: 800ms;                        /* 更慢過渡 */
+  
+  /* 極簡主題專用緩動函數 */
+  --ease-minimal: cubic-bezier(0.25, 0.1, 0.25, 1);  /* 標準極簡緩動 */
+  --ease-minimal-in: cubic-bezier(0.4, 0, 0.6, 1);   /* 進入動畫 */
+  --ease-minimal-out: cubic-bezier(0.4, 0, 0.2, 1);  /* 退出動畫 */
+  --ease-minimal-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55); /* 彈跳效果 */
+  
+  /* 語義化過渡動畫 */
+  --transition-fade: opacity var(--transition-base) var(--ease-minimal);
+  --transition-slide: transform var(--transition-base) var(--ease-minimal);
+  --transition-scale: transform var(--transition-fast) var(--ease-minimal-out);
+  --transition-color: color var(--transition-fast) var(--ease-minimal);
+  --transition-background: background-color var(--transition-base) var(--ease-minimal);
+  --transition-border: border-color var(--transition-fast) var(--ease-minimal);
+  --transition-shadow: box-shadow var(--transition-base) var(--ease-minimal);
+  --transition-all: all var(--transition-base) var(--ease-minimal);
+  
+  /* 複合動畫過渡 */
+  --transition-sidebar: width var(--transition-base) var(--ease-minimal),
+                        opacity var(--transition-fast) var(--ease-minimal-in);
+  --transition-content: opacity var(--transition-slow) var(--ease-minimal-out),
+                        transform var(--transition-slow) var(--ease-minimal-out);
+  --transition-toolbar: opacity var(--transition-fast) var(--ease-minimal),
+                        transform var(--transition-fast) var(--ease-minimal);
+  
+  /* 動畫延遲變數 */
+  --animation-delay-xs: 50ms;
+  --animation-delay-sm: 100ms;
+  --animation-delay-md: 200ms;
+  --animation-delay-lg: 300ms;
+  --animation-delay-xl: 500ms;
+}
+
+/* ===========================
+   動畫關鍵影格定義
+   =========================== */
+
+/* 淡入動畫 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 淡出動畫 */
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 向上滑入動畫 */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 向下滑入動畫 */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 從左滑入動畫 */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 從右滑入動畫 */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 縮放進入動畫 */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 彈跳進入動畫 */
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(-50px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateY(0);
+  }
+  70% {
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 漸進式載入動畫 */
+@keyframes staggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ===========================
@@ -208,10 +362,49 @@ git_commit_hook: Pending
    無障礙設計
    =========================== */
 
-/* 減少動畫偏好 - 將在任務 2.3 中實作 */
+/* 減少動畫偏好支援 */
 @media (prefers-reduced-motion: reduce) {
+  :root[data-theme="minimal"] {
+    /* 將所有過渡時間縮短到最小 */
+    --transition-base: 0ms;
+    --transition-fast: 0ms;
+    --transition-slow: 0ms;
+    --transition-slower: 0ms;
+    
+    /* 保留極短的過渡以維持視覺回饋 */
+    --transition-fade: opacity 50ms linear;
+    --transition-slide: none;
+    --transition-scale: none;
+    --transition-color: color 50ms linear;
+    --transition-background: background-color 50ms linear;
+    --transition-border: border-color 50ms linear;
+    --transition-shadow: none;
+    --transition-all: all 50ms linear;
+    
+    /* 禁用複合動畫 */
+    --transition-sidebar: width 100ms linear, opacity 50ms linear;
+    --transition-content: opacity 50ms linear;
+    --transition-toolbar: opacity 50ms linear;
+    
+    /* 移除動畫延遲 */
+    --animation-delay-xs: 0ms;
+    --animation-delay-sm: 0ms;
+    --animation-delay-md: 0ms;
+    --animation-delay-lg: 0ms;
+    --animation-delay-xl: 0ms;
+  }
+  
   [data-theme="minimal"] * {
-    /* 動畫降級處理 */
+    /* 禁用所有動畫和過渡 */
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+  
+  [data-theme="minimal"] *:focus {
+    /* 保留焦點狀態的即時反饋 */
+    transition: box-shadow 0ms, outline 0ms !important;
   }
 }
 
