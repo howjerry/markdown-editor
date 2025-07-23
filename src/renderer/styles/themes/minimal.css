@@ -1,9 +1,9 @@
 ---
-status: Completed
-next_task: 3.1 實作 AppShell 的極簡版面結構
-documentation_status: Completed
-documentation_next_task: 無
-testing_hook: Completed
+status: In Progress
+next_task: 3.3 隱藏頂部導覽列
+documentation_status: In Progress
+documentation_next_task: 記錄側邊欄寬度變數系統
+testing_hook: In Progress
 git_commit_hook: Pending
 ---
 
@@ -198,6 +198,27 @@ git_commit_hook: Pending
   --animation-delay-md: 200ms;
   --animation-delay-lg: 300ms;
   --animation-delay-xl: 500ms;
+  
+  /* ===========================
+     側邊欄寬度變數
+     =========================== */
+  
+  /* 側邊欄收合和展開寬度 - 桌面裝置 */
+  --sidebar-width-collapsed: 60px;           /* 收合狀態寬度 */
+  --sidebar-width-expanded: 280px;           /* 展開狀態寬度 */
+  --sidebar-width-tablet-collapsed: 50px;   /* 平板收合寬度 */
+  --sidebar-width-tablet-expanded: 240px;   /* 平板展開寬度 */
+  --sidebar-width-mobile: 280px;            /* 行動裝置寬度 */
+  
+  /* 側邊欄過渡動畫優化 */
+  --sidebar-hover-transition: grid-template-columns var(--transition-base) var(--ease-minimal),
+                              width var(--transition-base) var(--ease-minimal);
+  --sidebar-content-transition: opacity var(--transition-slow) var(--ease-minimal-out),
+                                transform var(--transition-slow) var(--ease-minimal-out);
+  
+  /* 側邊欄互動狀態 */
+  --sidebar-hover-delay: var(--animation-delay-xs);  /* hover 延遲 */
+  --sidebar-content-delay: var(--animation-delay-sm); /* 內容顯示延遲 */
 }
 
 /* ===========================

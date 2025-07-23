@@ -1,7 +1,7 @@
 /**
  * ---
  * status: Completed
- * next_task: 3.2 實作側邊欄 hover 展開效果
+ * next_task: 3.3 隱藏頂部導覽列
  * documentation_status: Completed
  * documentation_next_task: 無
  * testing_hook: Completed
@@ -690,12 +690,18 @@ html, body {
   grid-template-areas: 
     "sidebar main"
     "sidebar footer";
-  grid-template-columns: 60px 1fr; /* 預設為收合狀態 */
+  grid-template-columns: var(--sidebar-width-collapsed, 60px) 1fr; /* 使用變數控制寬度 */
   grid-template-rows: 1fr auto;
+  transition: grid-template-columns var(--transition-base) var(--ease-minimal); /* 添加 grid 過渡 */
+}
+
+/* hover 時動態調整 grid-template-columns */
+[data-theme="minimal"] .app-shell.layout-sidebar-left:hover {
+  grid-template-columns: var(--sidebar-width-expanded, 280px) 1fr;
 }
 
 [data-theme="minimal"] .app-shell.layout-sidebar-left.sidebar-expanded {
-  grid-template-columns: 280px 1fr; /* hover 展開狀態 */
+  grid-template-columns: var(--sidebar-width-expanded, 280px) 1fr; /* 手動展開狀態 */
 }
 
 [data-theme="minimal"] .app-shell.layout-sidebar-left:not(.sidebar-visible) {
@@ -728,19 +734,20 @@ html, body {
   background-color: var(--color-surface);
   border-right: 1px solid var(--color-border);
   position: relative;
-  transition: var(--transition-sidebar);
+  transition: var(--sidebar-hover-transition);
   z-index: var(--z-sidebar);
-  width: 60px; /* 預設收合寬度 */
-  min-width: 60px;
-  max-width: 280px;
+  width: var(--sidebar-width-collapsed); /* 使用變數定義的收合寬度 */
+  min-width: var(--sidebar-width-collapsed);
+  max-width: var(--sidebar-width-expanded);
   overflow: hidden;
 }
 
 /* 極簡主題 - 側邊欄 hover 展開效果 */
 [data-theme="minimal"] .app-sidebar:hover,
 [data-theme="minimal"] .app-shell.sidebar-expanded .app-sidebar {
-  width: 280px;
-  min-width: 280px;
+  width: var(--sidebar-width-expanded);
+  min-width: var(--sidebar-width-expanded);
+  transition-delay: var(--sidebar-hover-delay); /* 添加 hover 延遲以避免誤觸 */
 }
 
 [data-theme="minimal"] .app-sidebar:hover ~ .app-main,
@@ -753,15 +760,16 @@ html, body {
 [data-theme="minimal"] .sidebar-content {
   opacity: 0;
   transform: translateX(-20px);
-  transition: var(--transition-content);
+  transition: var(--sidebar-content-transition);
   padding: var(--sidebar-padding);
+  will-change: opacity, transform; /* 優化動畫效能 */
 }
 
 [data-theme="minimal"] .app-sidebar:hover .sidebar-content,
 [data-theme="minimal"] .app-shell.sidebar-expanded .sidebar-content {
   opacity: 1;
   transform: translateX(0);
-  transition-delay: var(--animation-delay-sm);
+  transition-delay: var(--sidebar-content-delay);
 }
 
 /* 極簡主題 - 頁腳樣式 */
@@ -789,22 +797,26 @@ html, body {
   }
   
   [data-theme="minimal"] .app-sidebar {
-    width: 50px; /* 更窄的收合寬度 */
-    min-width: 50px;
+    width: var(--sidebar-width-tablet-collapsed); /* 使用平板收合寬度變數 */
+    min-width: var(--sidebar-width-tablet-collapsed);
   }
   
   [data-theme="minimal"] .app-sidebar:hover,
   [data-theme="minimal"] .app-shell.sidebar-expanded .app-sidebar {
-    width: 240px; /* 較小的展開寬度 */
-    min-width: 240px;
+    width: var(--sidebar-width-tablet-expanded); /* 使用平板展開寬度變數 */
+    min-width: var(--sidebar-width-tablet-expanded);
   }
   
   [data-theme="minimal"] .app-shell.layout-sidebar-left {
-    grid-template-columns: 50px 1fr;
+    grid-template-columns: var(--sidebar-width-tablet-collapsed) 1fr;
+  }
+  
+  [data-theme="minimal"] .app-shell.layout-sidebar-left:hover {
+    grid-template-columns: var(--sidebar-width-tablet-expanded) 1fr;
   }
   
   [data-theme="minimal"] .app-shell.layout-sidebar-left.sidebar-expanded {
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: var(--sidebar-width-tablet-expanded) 1fr;
   }
 }
 
@@ -828,12 +840,13 @@ html, body {
     top: 0;
     left: 0;
     bottom: 32px; /* 為頁腳留空間 */
-    width: 280px !important;
-    min-width: 280px;
+    width: var(--sidebar-width-mobile) !important;
+    min-width: var(--sidebar-width-mobile);
     box-shadow: var(--shadow-lg);
     transform: translateX(-100%);
     transition: var(--transition-slide);
     z-index: calc(var(--z-sidebar) + 10);
+    will-change: transform; /* 優化行動裝置滑動效能 */
   }
   
   [data-theme="minimal"] .app-shell.sidebar-visible .app-sidebar {
@@ -875,6 +888,37 @@ html, body {
   padding: 0 var(--editor-content-padding);
 }
 
+/* 極簡主題 - 效能優化 */
+[data-theme="minimal"] .app-shell {
+  /* 啟用 GPU 加速 */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+[data-theme="minimal"] .app-sidebar {
+  /* 優化側邊欄動畫效能 */
+  contain: layout style paint;
+  isolation: isolate;
+}
+
+/* 60fps 動畫優化 */
+[data-theme="minimal"] .app-shell.layout-sidebar-left {
+  /* 使用 transform 替代 width 以獲得更好的效能 */
+  will-change: grid-template-columns;
+}
+
+/* hover 狀態的效能優化 */
+[data-theme="minimal"] .app-sidebar:hover {
+  /* 提示瀏覽器即將進行的變化 */
+  will-change: width, min-width;
+}
+
+[data-theme="minimal"] .app-sidebar:not(:hover) {
+  /* 移除不必要的 will-change */
+  will-change: auto;
+}
+
 /* 極簡主題 - 無障礙設計增強 */
 @media (prefers-reduced-motion: reduce) {
   [data-theme="minimal"] .app-shell,
@@ -883,6 +927,7 @@ html, body {
   [data-theme="minimal"] .sidebar-content {
     transition: none !important;
     animation: none !important;
+    will-change: auto !important; /* 移除效能優化以節省資源 */
   }
   
   [data-theme="minimal"] .sidebar-content {
